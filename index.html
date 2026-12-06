@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FM-1 Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Sora:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful coach, encouraging, short sentences
+   IDEA: the FM-1's own front panel; lessons are keys that light up as you master them
+   PICTURE: a 10-key keyboard course map that glows lesson by lesson, plus a live FM waveform lab
+   COLOUR and TYPE: deep plum-graphite panel, DX-style teal accent, maroon support; Chakra Petch + Sora
+   LAYOUT: top panel (rank, XP, key map), then one focused column per view */
+:root{color-scheme:light dark;--bg:light-dark(#f3f0f5,#1c1720);--panel:light-dark(#2a2230,#2a2230);--card:light-dark(#fff,#262029);--ink:light-dark(#1d1820,#f1ecf4);--mute:light-dark(#625a68,#b4aabb);--line:light-dark(#ddd5e2,#3a3240);--teal:#2fb7a6;--teal-d:light-dark(#137a6e,#4fd3c2);--mar:#a23b5a;--warn:light-dark(#b2362f,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",Sora,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:clamp(24px,4vw,32px)}h3{font-size:20px}
+a{color:var(--teal-d)}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:900px;margin:0 auto}
+.top{background:var(--panel);color:#f1ecf4}
+.top .row{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.rank{font-size:14px;color:#cfc4d6}.rank b{color:#fff;font-size:18px;display:block;font-family:"Chakra Petch"}
+.xp{flex:1 1 220px;max-width:360px}.bar{height:10px;border-radius:6px;background:#43394b;overflow:hidden}.bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .6s}
+.stat{font-size:13px;color:#cfc4d6;margin-top:6px}
+.keys{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin-top:22px;padding:14px;background:#151117;border-radius:14px;box-shadow:inset 0 2px 0 #000,0 1px 0 #4a3f52}
+.key{all:unset;cursor:pointer;height:clamp(110px,22vw,170px);border-radius:0 0 9px 9px;background:linear-gradient(#eee8f1,#cfc6d5);color:#2a2230;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:6px 2px 10px;text-align:center;font:600 11px/1.15 Sora;position:relative;box-shadow:0 4px 0 #8d8394}
+.key span{font:700 clamp(16px,3vw,22px) "Chakra Petch";display:block}
+.key small{display:block;font-size:10px;opacity:.8;margin-top:2px;overflow-wrap:anywhere}
+.key.done{background:linear-gradient(#7ff0df,var(--teal));box-shadow:0 4px 0 #137a6e,0 0 22px #2fb7a688}
+.key.exam{background:linear-gradient(#e7a3b8,var(--mar));color:#fff;box-shadow:0 4px 0 #6b2139}
+.key.exam.done{background:linear-gradient(#ffe08a,#e0a400);color:#2a2230;box-shadow:0 4px 0 #8a6500,0 0 22px #e0a40088}
+.key:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #8d8394}
+@media(max-width:600px){.key small{display:none}.keys{gap:4px;padding:8px}}
+nav.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn{all:unset;cursor:pointer;min-height:44px;padding:0 18px;border-radius:22px;display:inline-flex;align-items:center;gap:8px;font:600 15px Sora;background:var(--teal);color:#0f2e2a}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.mar{background:var(--mar);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,28px);margin:0 0 18px}
+.list{display:grid;gap:12px}
+.lrow{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.lrow .n{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font:700 22px "Chakra Petch";background:var(--line)}
+.lrow.done .n{background:var(--teal);color:#0f2e2a}
+.lrow p{margin:0;color:var(--mute);font-size:14px}
+.badge{font-size:13px;color:var(--mute);white-space:nowrap}
+.analogy{border-left:4px solid var(--mar);background:light-dark(#fbeef2,#33232b);padding:12px 16px;border-radius:0 10px 10px 0;margin:14px 0}
+.analogy b{color:var(--mar)}
+:root:not([data-theme=light]) .analogy b{color:light-dark(var(--mar),#f08aa8)}
+.mission{display:flex;gap:12px;align-items:flex-start;background:light-dark(#e6f6f3,#1d302d);border-radius:12px;padding:14px 16px}
+.mission input{width:26px;height:26px;flex:none;accent-color:var(--teal);margin-top:2px}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{all:unset;cursor:pointer;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.opt:hover{border-color:var(--teal)}
+.opt.right{border-color:var(--teal);background:light-dark(#dff5f1,#1d3a35)}
+.opt.wrong{border-color:var(--warn);background:light-dark(#fde8e6,#3d2422)}
+.fb{margin:6px 0 14px;padding:12px 14px;border-radius:10px;background:light-dark(#f1edf3,#2f2834)}
+.prog{font-size:13px;color:var(--mute)}
+.big{font:700 clamp(44px,10vw,72px)/1 "Chakra Petch";color:var(--teal-d)}
+.lab{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px}
+@media(max-width:700px){.lab{grid-template-columns:1fr}}
+.fig{position:relative;min-height:220px;background:#151117;border-radius:12px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+label.ctl{display:block;margin:0 0 14px;font-size:14px}
+label.ctl output{float:right;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--teal)}
+select{font:16px Sora;min-height:44px;width:100%;border-radius:10px;padding:0 10px;background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.mkb{display:flex;height:90px;margin:16px 0 8px;background:#151117;border-radius:10px;padding:8px;gap:2px}
+.mk{flex:1;background:#eee8f1;border-radius:0 0 4px 4px}.mk.b{background:#3a3240;height:60%}.mk.on{background:var(--teal)!important;box-shadow:0 0 12px var(--teal)}
+.tkb{display:flex;height:150px;gap:3px;background:#151117;border-radius:10px;padding:8px;position:relative}
+.tk{all:unset;cursor:pointer;flex:1;background:#eee8f1;color:#2a2230;border-radius:0 0 6px 6px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font:600 12px Sora}
+.tk.b{background:#3a3240;color:#fff;height:62%;flex:.8}.tk:active{background:var(--teal)}
+.key.locked,.lrow.locked{opacity:.5}.lrow.locked .n{background:var(--line)}
+.plan{border-color:var(--teal)}.nudge{color:var(--mar);font-weight:600}
+.planrow{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 0;color:inherit;text-decoration:none;border-top:1px solid var(--line)}
+.planrow .tick{width:28px;height:28px;flex:none;border-radius:50%;border:2px solid var(--teal);display:grid;place-items:center;font-size:14px;color:#0f2e2a}
+.planrow.done .tick{background:var(--teal)}.planrow.done span:last-child{text-decoration:line-through;opacity:.6}
+.inp{display:block;width:100%;min-height:44px;font:16px Sora;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-top:4px}
+html.big body{font-size:18px}html.big .opt{min-height:64px;font-size:19px;padding:14px 18px}html.big .btn{min-height:56px;font-size:17px;padding:0 22px}
+html.big .lrow{padding:16px}html.big .lrow p{font-size:16px}html.big .mission input{width:32px;height:32px}html.big .tkb{height:190px}html.big .tk{font-size:15px}
+html.big h3{font-size:23px}html.big .fb{font-size:18px}
+.srch{margin-top:14px}.srch input{width:100%;min-height:48px;font:16px Sora;padding:0 16px;border-radius:24px;border:0;background:#f1ecf4;color:#1d1820}
+mark{background:#ffe08a;color:#1d1820;border-radius:3px;padding:0 1px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);color:#fff;padding:12px 20px;border-radius:24px;box-shadow:0 8px 30px #0006;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+.toast.on{opacity:1}
+.note{font-size:13px;color:var(--mute)}
+ul.tight{padding-left:20px;margin:.4em 0}ul.tight li{margin:.25em 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top band"><div class="wrap">
+  <div class="row">
+    <div><h1>FM-1 Academy</h1><div class="rank">Your rank<b id="rank">Beginner</b></div></div>
+    <div class="xp"><div class="bar"><i id="xpbar"></i></div><div class="stat" id="xptext">0 XP</div><div class="stat" id="streak"></div></div>
+  </div>
+  <div class="keys" id="keys" aria-label="Course map"></div>
+  <nav class="tabs">
+    <a class="btn ghost" href="#home" style="color:#f1ecf4">Lessons</a>
+    <a class="btn ghost" href="#practice" style="color:#f1ecf4">Practice</a>
+    <a class="btn ghost" href="#lab" style="color:#f1ecf4">Sound lab</a>
+    <a class="btn ghost" href="#play" style="color:#f1ecf4">Play along</a>
+    <a class="btn ghost" href="#review" style="color:#f1ecf4">Review mistakes <span id="misscount"></span></a>
+    <a class="btn ghost" href="#exam" style="color:#f1ecf4">Final exam</a>
+    <a class="btn ghost" href="#help" style="color:#f1ecf4">Help</a>
+    <button class="btn ghost" id="bigbtn" style="color:#f1ecf4">Big buttons: off</button>
+  </nav>
+  <div class="srch"><input id="sq" type="search" placeholder="Search lessons, buttons, terms, sounds, your notebook…" aria-label="Search FM-1 Academy" autocomplete="off"></div>
+</div></header>
+<main class="band"><div class="wrap" id="view"><p>Loading your progress…</p></div></main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const L=[
+{t:"Meet the FM-1",s:"What it is and why it sounds the way it does",learn:[
+"The FM-1 is a pocket FM synthesizer from M-VAVE, a tiny modern cousin of the 1983 Yamaha DX7, the synth behind countless 80s electric pianos, bells and basses.",
+"Every sound comes from 6 operators. Each operator makes one plain sine wave. 32 algorithms decide how those six are wired together.",
+"It has 27 silicone keys, a colour screen, 128 factory sounds, 6 effects, an arpeggiator, a step sequencer, a speaker, and a 2000 mAh battery good for about 12 hours."],
+an:"Think of a tiny kitchen with six identical stoves. Each stove can only cook one plain ingredient (a sine tone). The recipe card, the algorithm, decides which stoves cook for your plate and which only season another stove's dish.",
+mission:"Switch it on, turn MASTER up, and play a few keys on the built-in speaker.",
+q:[["How many operators does the FM-1 have?",["6","4","8","32"],"Six sine-wave operators, just like the DX7."],
+["How many algorithms can you choose from?",["32","6","16","128"],"32 algorithms, each a different wiring of the six operators."],
+["Which classic synth inspired the FM-1?",["Yamaha DX7","Minimoog","Roland TB-303","Roland Juno-60"],"It's a DX7-style synth and can even load DX7 sound banks."],
+["What waveform does each operator make?",["A sine wave","A sawtooth","A square wave","White noise"],"Plain sines. All the richness comes from operators modulating each other."],
+["Roughly how long does a full battery last?",["About 12 hours","About 2 hours","About 48 hours","It has no battery"],"2000 mAh, around 12 hours of play."]]},
+{t:"First sounds",s:"Presets, octaves, transpose and saving",learn:[
+"Turn the PRESETS encoder to load sounds 001 to 128. Each click loads instantly, and the top bar shows the number and name.",
+"OCT− and OCT+ shift the keys from −3 to +3 octaves. The LEDs blink slowly at ±1, fast at ±2 and stay solid at ±3. Press both together to reset octave and transpose.",
+"Hold OCT− or OCT+ and turn ALGORITHM to transpose up to ±12 semitones. HOME always takes you back to the main screen.",
+"To keep a change, press and hold SAVE until \"Preset Saved\" appears. It overwrites the current slot. Plugging in headphones mutes the speaker."],
+an:"Presets are like radio stations: turning PRESETS is turning the dial. Saving is pressing and holding a station button on a car radio to store what you're tuned to.",
+mission:"Browse all 128 presets and write down your five favourites. Tweak one and hold SAVE.",
+q:[["Which encoder browses sounds?",["PRESETS","SELECT","ALGORITHM","MASTER"],"PRESETS scrolls 001–128 and loads each one immediately."],
+["How many factory presets are there?",["128","32","64","256"],"128 factory voices."],
+["The OCT LED is lit solid. What's the octave shift?",["±3","±1","±2","0"],"Slow blink ±1, fast blink ±2, solid ±3."],
+["How do you reset octave and transpose to zero?",["Press OCT− and OCT+ together","Hold HOME","Turn MASTER to zero","Hold SAVE"],"Both octave buttons at once resets them."],
+["How do you transpose by semitones?",["Hold an OCT button and turn ALGORITHM","Turn SELECT","Hold SAVE and turn PRESETS","Press GLO"],"Hold OCT− or OCT+ while turning ALGORITHM, up to ±12."],
+["How do you store your edit?",["Press and hold SAVE","Tap HOME twice","Turn PRESETS","Power off and on"],"Hold SAVE until 'Preset Saved' shows."]]},
+{t:"How FM works",s:"Operators, carriers and modulators",lab:1,learn:[
+"A carrier is an operator you hear. A modulator is an operator you don't hear directly: it wobbles the carrier's pitch hundreds or thousands of times a second.",
+"That wobble is too fast to hear as vibrato. Instead it adds new overtones, so the tone colour changes. More modulator output level means a brighter, buzzier sound.",
+"The frequency ratio between them matters. Whole numbers (1, 2, 3) sound musical, like brass or organ. Odd ratios (1.41, 3.5) sound like bells or gongs.",
+"When a modulator's envelope fades, the sound gets darker over time. That's the classic FM electric piano: bright 'ding', then mellow."],
+an:"The carrier is a singer. The modulator is someone shaking the singer's chair so fast you don't hear a wobble, you hear a new voice. Shake harder and the voice gets brighter and buzzier.",
+mission:"Load a piano preset, press EDIT, choose a modulator operator and lower its output level. Hear it go duller, then raise it again.",
+q:[["What is a carrier?",["An operator you actually hear","An operator you never hear","An effect","A preset slot"],"Carriers reach your ears; modulators only shape carriers."],
+["You raise a modulator's output level. The sound gets…",["Brighter and buzzier","Quieter","Lower in pitch","Slower"],"More modulation = more overtones = brighter."],
+["Which ratio sounds most bell-like?",["1.41","1","2","3"],"Non-whole-number ratios give inharmonic, bell-like tones."],
+["A modulator's envelope fades out. What happens?",["The tone gets darker over time","The note gets louder","The pitch rises","Nothing"],"Less modulation over time = mellower, like an electric piano."],
+["Why don't you hear a modulator as vibrato?",["It wobbles far too fast, so it changes tone colour instead","It's turned off","It only works on drums","It's always silent"],"At audio speed, pitch wobble becomes timbre."]]},
+{t:"Algorithms and feedback",s:"Wiring the six operators",learn:[
+"An algorithm is the wiring diagram for the six operators. Turn ALGORITHM to cycle through all 32; the screen draws each one.",
+"Algorithms with many carriers side by side sound like organs: lots of simple tones added together. Long stacks of modulators sound complex and metallic.",
+"Feedback (0–7) lets one operator modulate itself. A little adds grit and sawtooth-like buzz. A lot turns into noise.",
+"In EDIT, the GLO combo key holds the algorithm number, feedback, osc sync and transpose for the voice."],
+an:"An algorithm is a band's seating chart: who sings to the audience and who shakes whose chair. Feedback is a microphone pointed at its own speaker: a little is character, too much is a howl.",
+mission:"On one preset, turn ALGORITHM slowly through ten algorithms and note which sound organ-like and which sound metallic.",
+q:[["What does the algorithm decide?",["How the six operators are connected","The tempo","Which effect is on","The MIDI channel"],"It's the wiring diagram."],
+["Many carriers side by side tends to sound like…",["An organ","A noisy drum","Silence","A reverse cymbal"],"Many simple tones added together = organ-like."],
+["What's the feedback range on the FM-1?",["0–7","0–127","1–32","0–1"],"Feedback runs 0 to 7."],
+["Lots of feedback turns the sound into…",["Noise","A pure sine","Silence","A chord"],"Like a mic howling into its speaker."],
+["In EDIT, where do you set feedback?",["The GLO combo key section","The FX button","The ARP page","The HOME screen"],"EDIT > GLO holds Algorithm, Feedback, Osc Sync and Transpose."]]},
+{t:"Shaping sound",s:"ENV, LFO and the FX chain",learn:[
+"ENV sets Attack, Decay, Sustain and Release with knobs 1–4. Slow attack = the sound swells in. Long release = it rings on after you let go.",
+"LFO is a slow wobble. Page 1: Wave, Speed, PMD (pitch wobble, vibrato) and AMD (volume wobble, tremolo). Waves: Triangle, Saw Down, Saw Up, Square, Sine, Sample & Hold.",
+"FX has six effects: Filter, Reverb, Delay, Distortion, Chorus, Phaser. SELECT moves between them, knob 4 turns one on or off, and SEL grabs one so you can reorder the chain.",
+"Filter types: Low Pass, Band Pass, High Pass. Reverb types: Room, Hall, Plate.",
+"Not hearing a change? Release only shows after you let go of a key, and only if Sustain is up. For vibrato, PMD needs Pitch Sens (LFO page 2) above 0, and Delay at 0. The Help page has step-by-step tests."],
+an:"ENV is how a note is shaped in time, like a plucked string versus a bowed one. The LFO is a slow hand turning a knob back and forth for you. The FX chain is a row of guitar pedals you can rearrange.",
+mission:"Give a preset a slow attack, long release and Hall reverb. Save it as your first pad.",
+q:[["What do the four ENV knobs control?",["Attack, Decay, Sustain, Release","Bass, Mid, Treble, Volume","Rate, Depth, Wave, Sync","Ratio, Level, Feedback, Pan"],"ADSR: the shape of a note over time."],
+["You want a sound that swells in slowly. Raise…",["Attack","Release","Sustain","Feedback"],"A slow attack fades the note in."],
+["Which LFO setting gives vibrato?",["PMD (pitch modulation depth)","AMD","Gate","Swing"],"PMD wobbles pitch; AMD wobbles volume."],
+["How do you reorder effects?",["Press SEL to grab, move with SELECT, SEL to drop","Hold SAVE","Turn PRESETS","You can't"],"SEL picks it up and drops it in place."],
+["In FX mode, what does knob 4 do?",["Turns the selected effect on or off","Changes preset","Sets tempo","Mutes the speaker"],"Knob 4 toggles the effect."],
+["Which is NOT a reverb type on the FM-1?",["Spring","Room","Hall","Plate"],"Room, Hall and Plate are the three types."]]},
+{t:"Arpeggiator",s:"Let the robot play your chords",learn:[
+"Press ARP, hold a chord, and the notes play one after another. ARP and SEQ can't run at the same time.",
+"7 modes: Up, Down, Inclusive, Exclusive, Random, Order (the order you pressed) and Repeat.",
+"Page 1: Mode, Octave (1–4), Rate and Tempo (30–300 BPM). Page 2: Gate (note length 20–100%), Swing (50–75%) and Latch.",
+"Latch keeps the pattern running after you let go, so both hands are free for knobs."],
+an:"You hold the chord shape; a drummer's hand strums it in rhythm for you. Latch is cruise control: take your foot off and it keeps going.",
+mission:"Pick a bell preset. ARP Up, 2 octaves, tempo 110, Latch on, then add Delay in FX.",
+q:[["How many ARP modes are there?",["7","3","12","32"],"Up, Down, Inclusive, Exclusive, Random, Order, Repeat."],
+["What does Latch do?",["Keeps the arpeggio playing after you release the keys","Locks the screen","Saves the preset","Syncs to MIDI clock"],"Hands-free arpeggios."],
+["What does Gate control?",["How long each note lasts","Volume","Pitch","Number of octaves"],"20% is short and staccato, 100% is smooth."],
+["Can ARP and SEQ run together?",["No, one at a time","Yes, always","Only over Bluetooth","Only in MONO mode"],"Turn one off before using the other."],
+["Which mode plays notes in the order you pressed them?",["Order","Up","Random","Repeat"],"Order follows your key-press order."],
+["What does Swing add?",["A shuffle groove","Reverb","Detune","Distortion"],"50% is straight, up to 75% is a strong shuffle."]]},
+{t:"Step sequencer",s:"Program loops one step at a time",learn:[
+"Press SEQ: the keys become step indicators. Press REC, then each note you play fills the next step. Press REC again to stop, and PLAY/STOP to hear it.",
+"Knob 1 on the SEQ page picks a pattern slot (16 at launch). Patterns are saved to memory.",
+"MONO mode (in EDIT) plays one note at a time with last-note priority: perfect for basslines and leads.",
+"Newer firmware (v16) gives up to 64 steps, an 8-track arrangement grid, and ratchets: one step repeated 2–4 times, like a drum roll."],
+an:"The sequencer is a music-box cylinder. Each step is a slot for one pin. Recording is placing pins; PLAY turns the crank.",
+mission:"Switch to MONO, choose a bass preset and record a 16-step bassline. Save the pattern.",
+q:[["What happens to the keys when you press SEQ?",["They become step indicators","They turn off","They change octave","They become effects"],"The keys show the steps."],
+["Which button starts recording steps?",["REC","SAVE","HOME","ARP"],"REC on, play notes, REC off."],
+["How do you hear your pattern?",["PLAY/STOP","Hold SAVE","Turn MASTER","Press GLO"],"PLAY/STOP starts and stops playback."],
+["Which voice mode suits basslines best?",["MONO","POLY","GLO","PIT"],"One note at a time, last note wins."],
+["What's a ratchet (v16)?",["A step repeated 2–4 times quickly","A kind of reverb","A broken key","A preset bank"],"Like a quick drum roll on one step."]]},
+{t:"Connecting it",s:"MIDI, Bluetooth, computers and phones",learn:[
+"MIDI carries instructions, not sound: 'play middle C, this hard, now stop'. The FM-1's audio still comes from its speaker or headphone jack.",
+"Three MIDI inputs work at once: USB-C, Bluetooth MIDI and a 3.5 mm TRS MIDI in. It's class-compliant, so no drivers on Mac, Windows, iOS or Android.",
+"Long-press HOME to toggle Bluetooth. The HOME LED blinks while searching and goes solid when connected. Pair from inside your music app's Bluetooth MIDI settings.",
+"Set Note Channel (1–16) on GLO page 1 to match what your keyboard or DAW sends. The FM-1 also loads Yamaha DX7 SysEx banks of 32 voices (.syx files)."],
+an:"MIDI is sheet music sent down a wire; the receiver decides how it sounds. MIDI channels are walkie-talkie channels: both ends must be on the same number.",
+mission:"Connect the FM-1 to your phone or computer over USB or Bluetooth and play it from an app or DAW.",
+q:[["What does MIDI carry?",["Instructions like which note and how hard","The actual audio","Power only","Preset audio files"],"MIDI is like sheet music, not a recording."],
+["How do you turn on Bluetooth?",["Long-press HOME","Hold SAVE","Press ARP twice","Turn PRESETS fully left"],"Long-press HOME toggles Bluetooth."],
+["The HOME LED is solid. That means…",["Bluetooth is connected","Battery is low","It's recording","It's saving"],"Blinking = searching, solid = connected."],
+["Your DAW sends on channel 3, but nothing plays. Fix it by…",["Setting Note Channel to 3 on GLO page 1","Raising feedback","Turning on Latch","Factory reset"],"Match the channels."],
+["Do you need drivers on a Mac or PC?",["No, it's class-compliant","Yes, always","Only on Mac","Only for Bluetooth"],"Plug and play."],
+["How many voices are in a DX7 SysEx bank?",["32","128","8","64"],"Standard DX7 banks hold 32 voices."]]},
+{t:"Firmware and beyond",s:"Updates, resets and the community",learn:[
+"Firmware is the FM-1's operating system. v15 (Jul 2026) added voice init, rename and copy, glide and velocity. v16 (Oct 2026) added 8-part multitimbral play, 20 voices, a 64-step sequencer and stereo shared FX.",
+"Multitimbral means several different sounds at once, each on its own MIDI channel.",
+"Update from M-VAVE's download page or the FM-1 Open browser workbench. Charge first, back up, and never unplug or close the page while flashing.",
+"Factory reset: GLO, page 2, turn knob 1 clockwise, then knob 4 to confirm. It restores all 128 voices and erases your edits. Community firmwares like FM-FAM turn it into other instruments."],
+an:"Firmware is like a phone update: same hardware, new tricks overnight. Multitimbral turns one musician into an eight-piece band.",
+mission:"Find out which firmware version your FM-1 is running.",
+q:[["What does multitimbral mean?",["Playing several different sounds at once on different channels","Louder output","More presets","Stereo reverb"],"One synth, many instruments at once."],
+["After v16, how many voices of polyphony are shared?",["20","12","6","128"],"v16 raised it from 12 to 20."],
+["How many steps can the v16 sequencer hold?",["64","16","32","128"],"Up from 16 at launch."],
+["What should you never do while flashing firmware?",["Unplug it or close the page","Charge it first","Back up first","Read the notes"],"Interrupting a flash can stop it starting."],
+["Where is factory reset?",["GLO page 2: knob 1, then knob 4","Hold HOME 10 seconds","Press all OCT buttons","In ARP page 2"],"And it erases your saved edits."],
+["What is FM-FAM?",["A community drum and sequencer firmware","An official preset bank","A Bluetooth app","A filter type"],"A free DFAM-style firmware on GitHub."]]},
+{t:"FM-1 with FL Studio",s:"Play FL instruments, sequence the FM-1, record it",learn:[
+"Plug the FM-1 in with USB first, then open FL Studio. Go to Options > MIDI settings (F10). In the Input list, click the FM-1 and press Enable. Now its keys can play any FL instrument: select a channel in the Channel Rack and play.",
+"To have FL play the FM-1's own sounds, add the MIDI Out plugin to the Channel Rack. In MIDI settings, pick the FM-1 in the Output list and give it a port number, then set the same port in MIDI Out. Match the MIDI channel to the FM-1's Note Channel (GLO page 1). Notes you draw in the Piano Roll on that channel now play the FM-1.",
+"MIDI carries no audio. To record the FM-1's sound, run its 3.5 mm output into an audio interface's input, pick that input on a Mixer track (the track arms itself), then press Record and choose audio into the Playlist. Newer firmware mentions USB audio, but that isn't confirmed for FL, so the cable is the safe route.",
+"On Windows, usually only one program can hold a MIDI device at a time. Close FL Studio before pressing Connect in this app's Play along, and close this app before opening FL."],
+an:"FL Studio is the conductor and the FM-1 is a musician. The MIDI Input setting lets the musician direct FL's orchestra; MIDI Out hands the musician sheet music from FL. The audio cable is the microphone that captures how the musician actually sounds.",
+mission:"Enable the FM-1 as a MIDI input in FL Studio and play an FL instrument with its keys. Bonus: record 8 bars of the FM-1's sound into the Playlist.",
+q:[["Where do you turn the FM-1 on as a controller in FL Studio?",["Options > MIDI settings, Input list, Enable","The Mixer's input selector","The Playlist's Record button","Channel Rack > Add > Sampler"],"Select it in the Input list and press Enable."],
+["Which FL plugin sends notes from the Piano Roll to the FM-1?",["MIDI Out","Fruity Limiter","Sampler","Patcher"],"MIDI Out sends notes to external gear."],
+["MIDI Out plays nothing on the FM-1. Check that…",["The port and MIDI channel match on both sides","Reverb is on","ARP is on","The battery is full"],"Same port in MIDI settings and MIDI Out, same channel as the FM-1's Note Channel."],
+["How do you get the FM-1's actual sound into FL?",["Cable its 3.5 mm output to an audio interface input and record a Mixer track","MIDI carries the audio automatically","Bluetooth MIDI sends the audio","Save the preset in FL"],"MIDI is instructions only; audio needs its own path."],
+["This app's Connect fails while FL Studio is open on Windows. Why?",["FL is holding the MIDI port; close it first","The FM-1 needs a factory reset","Chrome doesn't support MIDI","The app needs Bluetooth"],"On Windows, one program at a time usually gets the MIDI device."],
+["What's the FL shortcut for the settings window?",["F10","F5","F9","Ctrl+S"],"F10 opens Settings, where the MIDI tab lives."]]}
+];
+const RANKS=[[0,"Beginner"],[150,"Preset Explorer"],[350,"Patch Tweaker"],[600,"Operator"],[850,"Algorithm Architect"],[1100,"FM-1 Adept"],[1700,"Sound Designer"],[2400,"FM Virtuoso"]];
+const MAXXP=2600;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const allQ=[];L.forEach((l,li)=>l.q.forEach((x,qi)=>allQ.push({id:li+"-"+qi,li,q:x[0],ok:x[1][0],opts:x[1],why:x[2]})));
+const qById=id=>allQ.find(x=>x.id===id);
+let P={xp:0,done:{},best:{},missions:{},missed:[],streak:{last:"",n:0},exam:0};
+let db=null,docRef=null,saving=false,again=false;
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2200)}
+function local(){try{const s=localStorage.getItem("fm1acad");if(s)P=Object.assign(P,JSON.parse(s))}catch(e){}}
+async function save(){try{localStorage.setItem("fm1acad",JSON.stringify(P))}catch(e){}
+  if(!docRef)return;if(saving){again=true;return}saving=true;
+  try{await docRef.set({p:JSON.stringify(P),at:Date.now()})}catch(e){}
+  saving=false;if(again){again=false;save()}}
+function bump(){const t=today();if(P.streak.last===t)return;const y=new Date();y.setDate(y.getDate()-1);
+  const ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  P.streak.n=P.streak.last===ys?P.streak.n+1:1;P.streak.last=t}
+function addXP(n){const before=rankOf(P.xp);P.xp+=n;bump();const td=today();P.act=P.act||{};P.act[td]=(P.act[td]||0)+1;if(PRACT.includes(location.hash.slice(1))&&location.hash!=="#daily")P.pd=td;const after=rankOf(P.xp);if(after!==before)setTimeout(()=>toast("Rank up: "+after+"!"),400);header();save()}
+function rankOf(x){let r=RANKS[0][1];for(const [v,n] of RANKS)if(x>=v)r=n;return r}
+const ORDER=[0,1,4,5,2,3,6,7,9,8];
+const STAGES=[{n:"Stage 1: Hands-on basics",d:"Make sounds, shape them, let the arpeggiator play.",ls:[0,1,4,5]},{n:"Stage 2: How FM really works",d:"Operators, algorithms and building loops.",ls:[2,3,6]},{n:"Stage 3: Advanced",d:"Connections, FL Studio and firmware.",ls:[7,9,8]}];
+const stageOf=li=>STAGES.findIndex(s=>s.ls.includes(li));
+const unl=s=>s<=0||STAGES[s-1].ls.every(li=>P.done[li]);
+let PEEK="";
+function lockedHTML(title,s,go){return `<div class="card"><h2>${esc(title)}</h2><p>This unlocks when you master every lesson in <b>${esc(STAGES[s-1].n)}</b>. Learning in order makes the detailed parts much easier.</p><p class="note">Still to master: ${STAGES[s-1].ls.filter(li=>!P.done[li]).map(li=>esc(L[li].t)).join(", ")}</p><div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn" href="#home">Back to lessons</a><button class="btn ghost" id="peek" data-peek="${go}">Open anyway</button></div></div>`}
+const PRACT=["knobs","practice","ear","daily","notebook","songs","fl","presets","recipes"];
+function header(){$("rank").textContent=rankOf(P.xp);$("xpbar").style.width=Math.min(100,P.xp/MAXXP*100)+"%";
+  const nx=RANKS.find(r=>r[0]>P.xp);$("xptext").textContent=P.xp+" XP"+(nx?" · "+(nx[0]-P.xp)+" to "+nx[1]:" · top rank");
+  $("streak").textContent=P.streak.n?("Practice streak: "+P.streak.n+" day"+(P.streak.n>1?"s":"")):"Start a streak: do one lesson today";
+  $("misscount").textContent=P.missed.length?"("+P.missed.length+")":"";
+  $("bigbtn").textContent="Big buttons: "+(P.big?"on":"off");document.documentElement.classList.toggle("big",!!P.big);
+  $("keys").innerHTML=ORDER.map((li,p)=>{const l=L[li],lk=!unl(stageOf(li));return `<button class="key${P.done[li]?" done":""}${lk?" locked":""}" data-go="lesson-${p+1}" aria-label="Lesson ${p+1}: ${esc(l.t)}${P.done[li]?", complete":lk?", locked":""}"><span>${p+1}</span><small>${esc(l.t)}</small></button>`}).join("")+
+  `<button class="key exam${P.exam>=80?" done":""}" data-go="exam" aria-label="Final exam"><span>★</span><small>Final exam</small></button>`}
+function nextLesson(){for(let p=0;p<ORDER.length;p++){const li=ORDER[p];if(!P.done[li]&&unl(stageOf(li)))return p}return -1}
+function planHTML(){const t=today(),y=new Date();y.setDate(y.getDate()-1);const ys=y.getFullYear()+"-"+String(y.getMonth()+1).padStart(2,"0")+"-"+String(y.getDate()).padStart(2,"0");
+  const act=P.act&&P.act[t];const np=nextLesson();
+  const pool=[["knobs","the Knob tour"],["songs","a song challenge"],["presets","the Preset explorer"],["notebook","logging a sound in your notebook"]];if(unl(1))pool.push(["ear","Ear training"]);if(unl(2))pool.push(["recipes","a sound design recipe"],["fl","an FL Studio project"]);
+  const pk=pool[(new Date().getDate())%pool.length];
+  const items=[[P.daily&&P.daily[t]!=null,"daily","Do today's daily drill (5 min)"],
+    [P.lq===t,np>=0?"lesson-"+(np+1):"exam",np>=0?"Lesson "+(np+1)+": "+L[ORDER[np]].t:"Take the final exam"],
+    [P.pd===t,pk[0],"Practice: "+pk[1]]];
+  const nd=items.filter(x=>x[0]).length;
+  const nudge=act?(nd===3?"Today's plan is complete. Great work!":"Nice, you've practised today. "+(3-nd)+" to go."):(P.streak.n&&P.streak.last===ys?"You haven't practised yet today. Your "+P.streak.n+"-day streak ends at midnight!":"You haven't practised yet today. Five minutes is enough.");
+  return `<div class="card plan"><h3>Today's plan</h3><p class="${act?"note":"nudge"}">${esc(nudge)}</p>${items.map(x=>`<a class="planrow${x[0]?" done":""}" href="#${x[1]}"><span class="tick">${x[0]?"✓":""}</span><span>${esc(x[2])}</span></a>`).join("")}</div>`}
+function home(){const n=Object.keys(P.done).filter(k=>P.done[k]).length;
+  return planHTML()+`<h2>${n===0?"Start with lesson 1":n===L.length?"All lessons done. Take the final exam!":"Keep going: "+n+" of "+L.length+" lessons mastered"}</h2>
+  <p class="note">Lessons go from hands-on basics to the detailed stuff. Score 80% on a lesson's quiz to light up its key; master a whole stage to unlock the next one.</p>
+  ${STAGES.map((s,si)=>{const ok=unl(si);return `<h3 style="margin-top:22px">${esc(s.n)}${ok?"":" (locked)"}</h3><p class="note" style="margin-top:0">${esc(s.d)}</p><div class="list">${s.ls.map(li=>{const p=ORDER.indexOf(li),l=L[li];return `<div class="lrow${P.done[li]?" done":""}${ok?"":" locked"}" data-go="lesson-${p+1}" role="button" tabindex="0"><div class="n">${P.done[li]?"✓":p+1}</div><div><b>${esc(l.t)}</b><p>${esc(l.s)}</p></div><div class="badge">${ok?(P.best[li]!=null?"Best "+P.best[li]+"%":"New")+(P.missions[li]?" · Mission ✓":""):"Locked"}</div></div>`}).join("")}</div>`}).join("")}`}
+/* preset explorer */
+const PX=[
+{id:"ep",t:"Electric pianos",tick:"A carrier and modulator at ratio 1:1 for the body, plus a high-ratio modulator (around 14) that fades in a flash for the metallic 'tine' at the start.",hear:"Listen for a bright ding that mellows within a second. Play softly and hard if your firmware has velocity.",p:()=>{playFM(1,3,true,220,1.8);playFM(14,0.6,true,220,0.3)}},
+{id:"bell",t:"Bells and mallets",tick:"Non-whole-number ratios like 1.41 or 3.5 create clashing overtones, and long envelopes with no sustain let them ring out.",hear:"Listen for a clang that doesn't sound like one clear note.",p:()=>playFM(3.5,4,true,330,3)},
+{id:"brass",t:"Brass",tick:"Ratio 1:1 with the modulator's attack a little slower than the carrier's, so the tone gets brighter as the note opens up.",hear:"Listen for the 'blat' that swells in brightness at the start.",p:()=>playFM(1,3,false,220,1.2)},
+{id:"bass",t:"Basses",tick:"A low carrier with a strong modulator that decays fast, often with feedback for grit, played in MONO.",hear:"Listen for a punchy attack then a rounder tail.",p:()=>playFM(1,6,true,82,0.7)},
+{id:"pad",t:"Strings and pads",tick:"Slow attacks, long releases, slight detune between operators and chorus or reverb for width.",hear:"Listen for a sound that swells in and keeps moving gently.",p:()=>playFM(1,1.2,false,220,2.5)},
+{id:"organ",t:"Organs",tick:"Many carriers side by side at whole-number ratios, like drawbars, with full sustain and almost no modulation.",hear:"Listen for a steady tone that doesn't fade while you hold the key.",p:()=>{playFM(1,0,false,220,1.4);playFM(1,0,false,440,1.4);playFM(1,0,false,660,1.4)}},
+{id:"pluck",t:"Plucks and guitars",tick:"Fast decays on both carriers and modulators: bright at the pluck, then it dies away quickly.",hear:"Listen for a short, snappy note with no sustain.",p:()=>playFM(4,3,true,440,0.5)},
+{id:"lead",t:"Synth leads",tick:"Feedback and higher modulation levels make buzzy, saw-like tones; glide and LFO vibrato add expression.",hear:"Listen for a sustained, cutting tone that sits on top of a mix.",p:()=>playFM(1,5,false,330,1.2)},
+{id:"fx",t:"FX and weird sounds",tick:"Extreme ratios, high feedback, pitch envelopes (PIT) and fast LFOs.",hear:"Listen for sweeps, noise and sounds that don't play in tune.",p:()=>playFM(7,9,true,180,1.5)}];
+function presetsView(){P.px=P.px||{};return `${back}<div class="card" style="margin-top:14px"><h2>Preset explorer</h2><p>The 128 factory sounds fall into families. For each family, read what makes it tick, hear the idea, then find examples on your FM-1 with PRESETS and note their numbers. 10 XP per family explored.</p><p class="note">The app doesn't know your FM-1's exact preset list (it can change with firmware), so you're the detective.</p></div>
+ ${PX.map(f=>{const s=P.px[f.id]||{};return `<div class="card"><h3>${esc(f.t)}${s.done?" ✓":""}</h3><p><b>What makes it tick:</b> ${esc(f.tick)}</p><p><b>Listen for:</b> ${esc(f.hear)}</p>
+ <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn mar" data-pxp="${f.id}">▶ Hear the idea</button></div>
+ <label class="ctl" style="margin-top:12px">My FM-1 preset numbers for this family<input data-pxs="${f.id}" value="${esc(s.slots||"")}" placeholder="e.g. 5, 12, 33" class="inp"></label>
+ <label class="mission"><input type="checkbox" data-pxd="${f.id}" ${s.done?"checked":""}><span>I found and played at least two of these on my FM-1</span></label></div>`}).join("")}`}
+function presetsWire(){document.querySelectorAll("[data-pxp]").forEach(b=>b.onclick=()=>{try{PX.find(f=>f.id===b.dataset.pxp).p()}catch(e){toast("Audio isn't available here")}});
+ document.querySelectorAll("[data-pxs]").forEach(i=>i.onchange=()=>{const k=i.dataset.pxs;P.px[k]=P.px[k]||{};P.px[k].slots=i.value.slice(0,120);save()});
+ document.querySelectorAll("[data-pxd]").forEach(c=>c.onchange=()=>{const k=c.dataset.pxd;P.px[k]=P.px[k]||{};if(c.checked&&!P.px[k].done){P.px[k].done=true;P.pd=today();addXP(10);toast("+10 XP. Family explored!")}else if(!c.checked){P.px[k].done=false;save()}})}
+/* recipes */
+const RC=[
+{id:"ep",t:"Classic FM electric piano",cat:"Keys",p:()=>{playFM(1,3,true,220,1.8);playFM(14,0.6,true,220,0.3)},steps:["Start from a simple preset you don't mind overwriting, and press EDIT.","In EDIT > GLO, choose DX7 algorithm 5: three pairs, each a modulator on a carrier. (If your FM-1 counts algorithms from 0, that's 4.)","Pair 1 (body): carrier ratio 1, modulator ratio 1, modulator output level medium.","Pair 2 (tine): carrier ratio 1, modulator FreqCoarse 14, low output level, and a very fast decay on that modulator's envelope.","Pair 3 (width): copy pair 1 and set Detune slightly up for a chorus-like shimmer.","Carriers: fast attack, medium decay to a low sustain, medium release.","Modulators: decay faster than the carriers so the tone mellows.","Add a little Chorus and Reverb in FX, then hold SAVE."]},
+{id:"bell",t:"Tubular bell",cat:"Bell",p:()=>playFM(3.5,4,true,330,3),steps:["Press EDIT and pick an algorithm with one modulator on one carrier (a simple pair).","Carrier ratio 1; modulator ratio 3.5 (FreqCoarse 3 and FreqFine up halfway).","Modulator output level fairly high for a bright strike.","Carrier envelope: instant attack, very long decay, sustain 0, long release.","Modulator envelope: decays a bit faster than the carrier so the clang softens.","Add Hall reverb and save. Try ratio 1.41 for a different bell."]},
+{id:"bass",t:"Punchy FM bass",cat:"Bass",p:()=>playFM(1,6,true,82,0.7),steps:["Press EDIT, choose MONO, and pick a 2-operator stack (modulator on carrier).","Carrier ratio 1 (or 0.5 for extra depth); modulator ratio 1.","Modulator output level high, with a fast decay to a low sustain: that's the punch.","In EDIT > GLO, set feedback around 4–6 for grit.","Carrier envelope: instant attack, full sustain, short release so notes stop cleanly.","Press OCT− once or twice, add a touch of Distortion, and save."]},
+{id:"brass",t:"80s brass stab",cat:"Brass",p:()=>playFM(1,3,false,220,1.2),steps:["Press EDIT and use a modulator-on-carrier pair (or two pairs for a fuller section).","Carrier ratio 1, modulator ratio 1.","Make the modulator's attack slightly slower than the carrier's so brightness swells in.","Modulator output level medium-high; carrier full sustain, short release.","Add a little LFO pitch wobble (PMD) with a delay for vibrato on long notes.","Play short chords for stabs, then save."]},
+{id:"organ",t:"Drawbar organ",cat:"Keys",p:()=>{playFM(1,0,false,220,1.4);playFM(1,0,false,440,1.4);playFM(1,0,false,660,1.4)},steps:["Press EDIT and choose DX7 algorithm 32: all six operators are carriers, like six drawbars.","Set the ratios to 0.5, 1, 2, 3, 4 and 6.","Every envelope: instant attack, full sustain, quick release.","Balance the output levels: louder low ratios, quieter high ones.","Add a little feedback for a gritty top, plus Chorus in FX.","Save it. Turn individual operators down to 'pull drawbars'."]},
+{id:"pluck",t:"Marimba pluck",cat:"Pluck",p:()=>playFM(4,3,true,440,0.5),steps:["Press EDIT and pick a modulator-on-carrier pair.","Carrier ratio 1, modulator ratio 4 (try 3.5 for a woodier sound).","Both envelopes: instant attack, fast decay, sustain 0, short release.","Modulator output level medium so the strike is bright but short.","Turn ARP on (Up, 2 octaves) and add Delay: instant arpeggio pluck.","Save it."]}];
+function recipesView(){P.rc=P.rc||{};return `${back}<div class="card" style="margin-top:14px"><h2>Sound design recipes</h2><p>Build classic FM sounds from scratch on your FM-1. Tick each step as you do it: 5 XP per step and 30 XP per finished recipe. Exact page layouts can differ by firmware, so treat values as starting points and trust your ears.</p><div class="analogy"><b>Analogy.</b> Like baking from a recipe: follow it once exactly, then start changing the spices.</div></div>
+ ${RC.map(r=>{const st=P.rc[r.id]||{},done=r.steps.every((_,i)=>st[i]);return `<div class="card"><h3>${esc(r.t)}${done?" ✓":""}</h3><div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px"><button class="btn mar" data-rp="${r.id}">▶ Hear the idea</button><button class="btn ghost" data-rn="${r.id}">Save to notebook</button></div>
+ ${r.steps.map((s,i)=>`<label class="mission" style="margin:8px 0"><input type="checkbox" data-rr="${r.id}" data-ri="${i}" ${st[i]?"checked":""}><span><b>${i+1}.</b> ${esc(s)}</span></label>`).join("")}</div>`}).join("")}`}
+function recipesWire(){document.querySelectorAll("[data-rp]").forEach(b=>b.onclick=()=>{try{RC.find(r=>r.id===b.dataset.rp).p()}catch(e){toast("Audio isn't available here")}});
+ document.querySelectorAll("[data-rn]").forEach(b=>b.onclick=()=>{const r=RC.find(x=>x.id===b.dataset.rn);P.notes=P.notes||[];P.notes.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:r.t+" (recipe)",slot:"",cat:r.cat,text:r.steps.join("\n"),date:today()});save();toast("Saved to your Patch notebook. Add its preset slot there.")});
+ document.querySelectorAll("[data-rr]").forEach(c=>c.onchange=()=>{const r=RC.find(x=>x.id===c.dataset.rr),i=+c.dataset.ri;P.rc[r.id]=P.rc[r.id]||{};const was=r.steps.every((_,k)=>P.rc[r.id][k]);
+  if(c.checked&&!P.rc[r.id][i]){P.rc[r.id][i]=true;P.pd=today();addXP(5)}else if(!c.checked){P.rc[r.id][i]=false;save()}
+  if(!was&&r.steps.every((_,k)=>P.rc[r.id][k])){addXP(30);toast("Recipe complete: "+r.t+" (+30 XP)");route()}})}
+function lesson(i){const l=L[i];
+  return `<p class="prog">Lesson ${ORDER.indexOf(i)+1} of ${L.length} · ${esc(STAGES[stageOf(i)].n)}</p><div class="card"><h2>${esc(l.t)}</h2>${l.learn.map(p=>`<p>${esc(p)}</p>`).join("")}
+  <div class="analogy"><b>Analogy.</b> ${esc(l.an)}</div></div>
+  ${l.lab?`<div class="card"><h3>Hear it</h3>${labHTML()}</div>`:""}
+  <div class="card"><h3>Mission on your FM-1</h3><label class="mission"><input type="checkbox" id="mis" ${P.missions[i]?"checked":""}><span>${esc(l.mission)} <span class="note">(+20 XP)</span></span></label></div>
+  <div class="card" id="quiz"><h3>Quiz</h3><p>${l.q.length} questions. 10 XP per correct answer. Score 80% or more to master this lesson.</p><button class="btn" id="startq">Start quiz</button></div>`}
+let Q=null;
+function startQuiz(list,mode,li){Q={list,mode,li,i:0,right:0};askQ()}
+function askQ(){const box=$("quiz");const x=Q.list[Q.i];const opts=shuf(x.opts);
+  box.innerHTML=`<p class="prog">Question ${Q.i+1} of ${Q.list.length}${Q.mode!=="lesson"?" · from lesson "+(x.li+1):""}</p><h3>${esc(x.q)}</h3>
+  <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div id="after"></div>`;
+  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(box.dataset.lock==="1")return;box.dataset.lock="1";
+    const pick=opts[+b.dataset.k],good=pick===x.ok;
+    box.querySelectorAll(".opt").forEach(o=>{if(opts[+o.dataset.k]===x.ok)o.classList.add("right")});
+    if(good){Q.right++;P.missed=P.missed.filter(m=>m!==x.id);if(Q.mode!=="exam")addXP(10)}else{b.classList.add("wrong");if(!P.missed.includes(x.id))P.missed.push(x.id);save();header()}
+    $("after").innerHTML=`<div class="fb"><b>${good?"Correct!":"Not quite."}</b> ${esc(x.why)}</div><button class="btn" id="nextq">${Q.i+1<Q.list.length?"Next":"See result"}</button>`;
+    $("nextq").onclick=()=>{box.dataset.lock="0";Q.i++;Q.i<Q.list.length?askQ():result()};$("nextq").focus()})}
+function result(){const pct=Math.round(Q.right/Q.list.length*100),box=$("quiz");let msg="";
+  if(Q.mode==="lesson"){const i=Q.li;P.best[i]=Math.max(P.best[i]||0,pct);P.lq=today();
+    if(pct>=80&&!P.done[i]){const si=stageOf(i);P.done[i]=true;addXP(30);msg="Lesson mastered! +30 XP bonus and its key lights up.";if(si+1<STAGES.length&&unl(si+1)){msg+=" You've unlocked "+STAGES[si+1].n+"!";setTimeout(()=>toast(STAGES[si+1].n+" unlocked!"),900)}}
+    else msg=pct>=80?"Still mastered. Nice refresher.":"You need 80% to master it. Missed questions go into Review mistakes."}
+  else if(Q.mode==="exam"){const was=P.exam>=80;P.exam=Math.max(P.exam,pct);if(pct>=80&&!was){addXP(150);msg="You passed the final exam! +150 XP. You're officially adept at the FM-1."}else msg=pct>=80?"Passed again.":"Pass mark is 80%. Review your mistakes and try again."}
+  else if(Q.mode==="daily"){P.daily=P.daily||{};const t=today(),first=P.daily[t]==null;P.daily[t]=Math.max(P.daily[t]||0,pct);if(first){addXP(25);msg="Daily drill done! +25 XP bonus. See you tomorrow."}else msg="Extra practice logged."}
+  else msg=P.missed.length?P.missed.length+" questions left to fix.":"Mistake list cleared!";
+  save();header();
+  box.innerHTML=`<div class="big">${pct}%</div><p>${Q.right} of ${Q.list.length} correct. ${esc(msg)}</p><div style="display:flex;flex-wrap:wrap;gap:10px">
+  <button class="btn" id="retry">Try again</button>${Q.mode==="lesson"&&ORDER.indexOf(Q.li)+1<ORDER.length?`<a class="btn ghost" href="#lesson-${ORDER.indexOf(Q.li)+2}">Next lesson</a>`:""}<a class="btn ghost" href="#home">All lessons</a></div>`;
+  const m=Q.mode,li=Q.li;$("retry").onclick=()=>{if(m==="lesson")startQuiz(shuf(allQ.filter(x=>x.li===li)),"lesson",li);else route()}}
+function labHTML(){return `<div class="lab"><div class="fig" id="wave"><svg aria-label="FM waveform"></svg></div><div>
+  <label class="ctl">Modulator ratio <output id="ro">1</output><select id="ratio"><option value="1">1 (warm, musical)</option><option value="2">2 (hollow, woody)</option><option value="3">3 (brassy)</option><option value="1.41">1.41 (bell)</option><option value="3.5">3.5 (metallic)</option><option value="7">7 (glassy)</option></select></label>
+  <label class="ctl">Modulator level (brightness) <output id="io">2</output><input type="range" id="idx" min="0" max="10" step="0.1" value="2"></label>
+  <label class="ctl"><input type="checkbox" id="decay" checked style="width:20px;height:20px;accent-color:var(--teal)"> Modulator fades (electric piano)</label>
+  <button class="btn" id="play">Play note</button> <span class="note" id="labnote"></span></div></div>
+  <p class="note">The picture shows the carrier's wave. At level 0 it's a pure sine; as you raise the modulator level, the wave gets bent and the sound gets brighter.</p>`}
+let ac=null,wro=null;
+function labInit(){const s=document.querySelector("#wave svg");if(!s)return;const r=$("ratio"),x=$("idx");
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,R=+r.value,I=+x.value;$("ro").textContent=R;$("io").textContent=I.toFixed(1);let d="";
+    for(let k=0;k<=W;k+=2){const t=k/W*3;const y=Math.sin(2*Math.PI*t+I*Math.sin(2*Math.PI*R*t));d+=(k?"L":"M")+k+","+(H/2-y*H*0.38).toFixed(1)}
+    s.innerHTML=`<line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#3a3240"/><path d="${d}" fill="none" stroke="#2fb7a6" stroke-width="2.5"/>`};
+  if(wro)wro.disconnect();wro=new ResizeObserver(draw);wro.observe(s);r.onchange=draw;x.oninput=draw;draw();
+  $("play").onclick=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime,f=220,R=+r.value,I=+x.value;
+    const c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();c.frequency.value=f;m.frequency.value=f*R;
+    mg.gain.setValueAtTime(I*f*R,t);if($("decay").checked)mg.gain.exponentialRampToValueAtTime(Math.max(0.01,I*f*R*0.05),t+1.4);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+1.8);
+    m.connect(mg);mg.connect(c.frequency);c.connect(g);g.connect(ac.destination);c.start(t);m.start(t);c.stop(t+1.9);m.stop(t+1.9);
+    if(!P.lab){P.lab=1;addXP(10);toast("+10 XP for your first FM experiment")}}catch(e){$("labnote").textContent="Audio isn't available in this view."}}}
+const NN=["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];const nn=n=>NN[n%12]+(Math.floor(n/12)-1);
+const pcs=s=>[...new Set([...s].map(n=>n%12))].sort((a,b)=>a-b).join(",");
+const CH=[
+{id:"c4",t:"Play middle C",h:"Find C4 on your keys (octave reset: press OCT− and OCT+ together).",x:0,ok:(S,e)=>e.on&&e.n===60},
+{id:"cmaj",t:"Play a C major chord",h:"Hold C, E and G together, any octave. The FM-1 must be in POLY mode.",x:0,ok:S=>pcs(S.held)==="0,4,7"},
+{id:"amin",t:"Play an A minor chord",h:"Hold A, C and E together.",x:0,ok:S=>pcs(S.held)==="0,4,9"},
+{id:"scale",t:"Play the C major scale upwards",h:"C D E F G A B C, one note at a time, going up.",x:0,ok:S=>{const r=S.seq.slice(-8);return r.length===8&&r.map(n=>n%12).join()==="0,2,4,5,7,9,11,0"&&r.every((n,i)=>!i||n>r[i-1])}},
+{id:"oct",t:"Jump two octaves up",h:"Press OCT+ twice, then play the highest C on the keyboard.",x:0,ok:(S,e)=>e.on&&e.n%12===0&&e.n>=96},
+{id:"arp",t:"Let the arpeggiator run",h:"Turn on ARP with Latch, hold a chord and let go. Passes after 8 evenly timed notes.",x:1,ok:S=>{const t=S.times.slice(-8);if(t.length<8)return false;const d=t.slice(1).map((v,i)=>v-t[i]),a=d.reduce((p,c)=>p+c,0)/d.length;return a>40&&d.every(v=>Math.abs(v-a)<a*0.15)}},
+{id:"pc",t:"Change preset",h:"Turn PRESETS. Passes when a Program Change message arrives.",x:1,ok:(S,e)=>e.pc},
+{id:"cc",t:"Turn a knob",h:"Move any knob. Passes when a Control Change message arrives.",x:1,ok:(S,e)=>e.cc}];
+const S={held:new Set(),seq:[],times:[]};let midiOn=false,midiAcc=null;
+function midiMsg(ev){const [st,a,b]=ev.data,ty=st&0xf0;let e={};
+  if(ty===0x90&&b>0){S.held.add(a);S.seq.push(a);S.times.push(performance.now());S.seq=S.seq.slice(-16);S.times=S.times.slice(-16);e={on:1,n:a}}
+  else if(ty===0x80||(ty===0x90&&b===0)){S.held.delete(a);e={off:1,n:a}}
+  else if(ty===0xC0)e={pc:1,v:a};else if(ty===0xB0)e={cc:1,c:a,v:b};else return;
+  if(e.on&&noteHook)noteHook(a);
+  const live=$("live");if(live){live.textContent=S.held.size?[...S.held].sort((x,y)=>x-y).map(nn).join("  "):e.pc?"Program change "+(e.v+1):e.cc?"Knob CC "+e.c+" = "+e.v:"—";
+    document.querySelectorAll(".mk").forEach(k=>k.classList.toggle("on",S.held.has(+k.dataset.n)))}
+  P.ch=P.ch||{};for(const c of CH)if(!P.ch[c.id]&&c.ok(S,e)){P.ch[c.id]=true;addXP(15);toast("Challenge done: "+c.t+" (+15 XP)");if(location.hash==="#play")renderCh()}}
+async function midiConnect(){const st=$("mstat");
+  if(!navigator.requestMIDIAccess){st.textContent="This browser can't hear MIDI. Use Chrome or Edge on a computer, or open the file version (see below).";return}
+  try{midiAcc=await navigator.requestMIDIAccess();const hook=()=>{const ins=[...midiAcc.inputs.values()];ins.forEach(i=>i.onmidimessage=midiMsg);
+    midiOn=ins.length>0;st.textContent=midiOn?"Listening to: "+ins.map(i=>i.name).join(", "):"MIDI is allowed, but no device found. Plug the FM-1 in with USB and switch it on.";};
+    hook();midiAcc.onstatechange=hook}
+  catch(e){st.textContent=FILE?"Chrome blocked MIDI. Click the lock or tune icon left of the address bar, set MIDI devices to Allow, reload and try again.":"The claude.ai viewer blocks MIDI. Open the FM-1 Academy website or downloaded file in Chrome instead (see Move your progress below)."}}
+function renderCh(){const box=$("chl");if(!box)return;P.ch=P.ch||{};
+  box.innerHTML=CH.map(c=>`<div class="lrow${P.ch[c.id]?" done":""}"><div class="n">${P.ch[c.id]?"✓":"♪"}</div><div><b>${esc(c.t)}</b>${c.x?' <span class="note">bonus</span>':""}<p>${esc(c.h)}</p></div><div class="badge">${P.ch[c.id]?"Done":"+15 XP"}</div></div>`).join("")}
+function playView(){let keys="";for(let n=53;n<=79;n++){const b=[1,3,6,8,10].includes(n%12);keys+=`<div class="mk${b?" b":""}" data-n="${n}" title="${nn(n)}"></div>`}
+  return `<div class="card"><h2>Play along</h2><p>Connect your FM-1 to this computer with USB, open this page in Chrome or Edge, and press Connect. The app listens to what you play and checks off challenges by itself. Everything else in the app works without it.</p>
+  <button class="btn" id="mconn">${midiOn?"Reconnect":"Connect FM-1"}</button><p class="note" id="mstat">${midiOn?"Listening.":"Not connected."}</p>
+  <div class="mkb" aria-hidden="true">${keys}</div><p>Hearing: <b id="live">—</b></p></div>
+  <div class="card"><h3>Challenges</h3><div class="list" id="chl"></div>
+  <p class="note">Bonus challenges depend on what your FM-1 sends over USB, which isn't documented. If one never passes, your firmware probably doesn't send that message.</p></div>${transferHTML()}`}
+const FILE=window.self===window.top;
+function transferHTML(){return `<div class="card"><h3>Move your progress</h3><p class="note">${FILE?"This copy saves your progress in this browser.":"Play along only works in the website or downloaded copy, because this viewer blocks MIDI."} Copy your progress code here, then paste it into the other copy and press Load. Codes merge, so you never lose anything.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin:10px 0"><button class="btn" id="xcopy">Copy my progress code</button></div>
+  <textarea id="xin" rows="3" placeholder="Paste a progress code here" style="width:100%;font:14px Sora;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></textarea>
+  <div style="margin-top:10px"><button class="btn ghost" id="xload">Load code</button> <span class="note" id="xmsg"></span></div></div>`}
+function wireTransfer(){const c=$("xcopy");if(!c)return;
+  c.onclick=async()=>{const code="FM1-"+btoa(unescape(encodeURIComponent(JSON.stringify(P))));try{await navigator.clipboard.writeText(code);$("xmsg").textContent="Copied! Paste it into the other copy."}catch(e){$("xin").value=code;$("xin").select();$("xmsg").textContent="Select the code in the box and copy it (Ctrl+C)."}};
+  $("xload").onclick=()=>{try{const raw=$("xin").value.trim().replace(/^FM1-/,"");const r=JSON.parse(decodeURIComponent(escape(atob(raw))));
+    P.xp=Math.max(P.xp,r.xp||0);P.exam=Math.max(P.exam,r.exam||0);if(r.lab)P.lab=1;
+    for(const k of ["daily","songs"]){P[k]=P[k]||{};for(const i in (r[k]||{}))P[k][i]=k==="songs"&&P[k][i]!=null?Math.min(P[k][i],r[k][i]):Math.max(P[k][i]||0,r[k][i])}
+    P.kt=P.kt||{};for(const i in (r.kt||{}))if(r.kt[i])P.kt[i]=true;
+    for(const k of ["px","rc"]){P[k]=P[k]||{};for(const id in (r[k]||{})){P[k][id]=Object.assign({},r[k][id],P[k][id]||{});for(const i in r[k][id])if(r[k][id][i]===true)P[k][id][i]=true}}
+    P.act=Object.assign({},r.act||{},P.act||{});
+    P.fl=P.fl||{};for(const pid in (r.fl||{})){P.fl[pid]=P.fl[pid]||{};for(const i in r.fl[pid])if(r.fl[pid][i])P.fl[pid][i]=true}
+    P.notes=P.notes||[];for(const n of (r.notes||[]))if(!P.notes.some(x=>x.id===n.id))P.notes.push(n);
+    if(r.ear&&(!P.ear||r.ear.n>P.ear.n))P.ear=r.ear;
+    for(const k of ["done","missions","ch"]){P[k]=P[k]||{};for(const i in (r[k]||{}))if(r[k][i])P[k][i]=true}
+    P.best=P.best||{};for(const i in (r.best||{}))P.best[i]=Math.max(P.best[i]||0,r.best[i]);
+    P.missed=[...new Set([...(P.missed||[]),...(r.missed||[])])].filter(id=>!(r.done&&false));
+    if(r.streak&&(r.streak.n||0)>P.streak.n)P.streak=r.streak;
+    save();header();$("xmsg").textContent="Progress loaded and merged.";$("xin").value=""}catch(e){$("xmsg").textContent="That code didn't work. Copy the whole code and try again."}}}
+function playFM(R,I,dec,f,len){f=f||220;len=len||1.8;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const t=ac.currentTime;
+  const c=ac.createOscillator(),m=ac.createOscillator(),mg=ac.createGain(),g=ac.createGain();c.frequency.value=f;m.frequency.value=f*R;
+  mg.gain.setValueAtTime(I*f*R,t);if(dec)mg.gain.exponentialRampToValueAtTime(Math.max(0.01,I*f*R*0.05),t+len*0.75);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.25,t+0.01);g.gain.exponentialRampToValueAtTime(0.0001,t+len);
+  m.connect(mg);mg.connect(c.frequency);c.connect(g);g.connect(ac.destination);c.start(t);m.start(t);c.stop(t+len+0.1);m.stop(t+len+0.1)}
+const hz=n=>440*Math.pow(2,(n-69)/12);
+let noteHook=null;
+const back=`<a class="btn ghost" href="#practice">← Practice</a>`;
+function practiceView(){const dd=P.daily&&P.daily[today()]!=null;const cards=[
+ ["ear","Ear training","Hear a mystery FM sound, guess how it was made, then rebuild it on your FM-1.",(P.ear&&P.ear.n?P.ear.n+" rounds played":"New")],
+ ["daily","Daily drill","8 quick questions, mostly ones you got wrong before. About 5 minutes.",dd?"Done today ✓":"Not done today"],
+ ["notebook","Patch notebook","Save the sounds you make on your FM-1, with notes.",(P.notes||[]).length+" saved"],
+ ["songs","Song challenges","Play tunes and basslines. The app checks every note.",Object.keys(P.songs||{}).length+" of "+SONGS.length+" done"],
+ ["fl","FL Studio projects","Guided mini-tracks using the FM-1 with FL Studio.",FLP.filter(p=>flDone(p)).length+" of "+FLP.length+" done"],
+ ["knobs","Knob tour","Step through every main control on one preset and hear what it does.",Object.values(P.kt||{}).filter(Boolean).length+" of "+KT.length+" stops"],
+ ["presets","Preset explorer","Tour the FM-1's sound families and what makes each one tick.",Object.values(P.px||{}).filter(x=>x.done).length+" of "+PX.length+" explored"],
+ ["recipes","Sound design recipes","Build electric piano, bells, bass and more from scratch.",RC.filter(r=>P.rc&&P.rc[r.id]&&r.steps.every((_,i)=>P.rc[r.id][i])).length+" of "+RC.length+" done"]];
+ const need={ear:1,fl:2,recipes:2};const ordr=["knobs","presets","daily","songs","notebook","ear","recipes","fl"];cards.sort((a,b)=>ordr.indexOf(a[0])-ordr.indexOf(b[0]));
+ return `<h2>Practice</h2><p class="note">Lessons teach it; practice makes it stick. Try one of these every day.</p><div class="list">${cards.map(c=>{const lk=need[c[0]]&&!unl(need[c[0]]);return `<div class="lrow${lk?" locked":""}" data-go="${c[0]}" role="button" tabindex="0"><div class="n">${{knobs:"◐",ear:"♫",daily:"⏱",notebook:"✎",songs:"♪",fl:"▶",presets:"◎",recipes:"⚗"}[c[0]]}</div><div><b>${c[1]}</b><p>${c[2]}</p></div><div class="badge">${lk?"Unlocks with "+esc(STAGES[need[c[0]]].n.split(":")[0]):esc(c[3])}</div></div>`}).join("")}</div>`}
+/* ear training */
+const ER=[[1,"1 (warm)"],[2,"2 (hollow)"],[3,"3 (brassy)"],[1.41,"1.41 (bell)"],[3.5,"3.5 (metallic)"]],EB=[[1,"Low"],[3.5,"Medium"],[7,"High"]];
+let EAR=null;
+function earNew(){EAR={r:ER[Math.floor(Math.random()*ER.length)],b:EB[Math.floor(Math.random()*EB.length)],d:Math.random()<0.5,g:{r:null,b:null,d:null},done:false};earRender()}
+function earRender(){const v=$("earbox");if(!v)return;const E=EAR,g=E.g;
+ const grp=(k,opts)=>`<div class="opts" style="grid-template-columns:repeat(auto-fit,minmax(110px,1fr))">${opts.map((o,i)=>{let c="";if(E.done){const ok=k==="r"?o[0]===E.r[0]:k==="b"?o[0]===E.b[0]:o[0]===E.d;if(ok)c=" right";else if(g[k]===i)c=" wrong"}else if(g[k]===i)c=" right";return `<button class="opt${c}" data-k="${k}" data-i="${i}">${esc(o[1])}</button>`}).join("")}</div>`;
+ v.innerHTML=`<button class="btn mar" id="earplay">▶ Play mystery sound</button>
+ <h3 style="margin-top:18px">Modulator ratio</h3>${grp("r",ER)}<h3>Brightness (modulator level)</h3>${grp("b",EB)}<h3>Does the brightness fade?</h3>${grp("d",[[true,"Yes, it mellows"],[false,"No, it stays"]])}
+ ${E.done?`<div class="fb"><b>${E.score} of 3 right.</b> It was ratio ${E.r[1]}, ${E.b[1].toLowerCase()} brightness, ${E.d?"fading":"steady"}.<br><b>Rebuild it on your FM-1:</b> pick a simple 2-operator algorithm (an operator stacked on one carrier). In EDIT, set the modulator's FreqCoarse to ${Math.floor(E.r[0])}${E.r[0]%1?" and nudge FreqFine up for the in-between ratio":""}, its output level ${E.b[0]<2?"low":E.b[0]<5?"around the middle":"high"}, and ${E.d?"give its envelope a fast decay to a low sustain":"keep its envelope sustain high"}. Save it to your Patch notebook!</div>
+ <button class="btn" id="earmine">▶ Play my guess</button> <button class="btn ghost" id="earnext">Next round</button>`:`<button class="btn" id="earcheck" ${g.r==null||g.b==null||g.d==null?"disabled":""}>Check</button>`}`;
+ $("earplay").onclick=()=>{try{playFM(E.r[0],E.b[0],E.d)}catch(e){toast("Audio isn't available here")}};
+ v.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(E.done)return;g[b.dataset.k]=+b.dataset.i;earRender()});
+ if(!E.done)$("earcheck").onclick=()=>{if(g.r==null||g.b==null||g.d==null)return;E.done=true;const d=[true,false][g.d];
+   E.score=(ER[g.r][0]===E.r[0])+(EB[g.b][0]===E.b[0])+(d===E.d);P.ear=P.ear||{n:0,right:0};P.ear.n++;P.ear.right+=E.score;addXP(E.score*5);earRender()};
+ else{$("earnext").onclick=earNew;$("earmine").onclick=()=>{try{playFM(ER[g.r][0],EB[g.b][0],[true,false][g.d])}catch(e){}}}}
+function earView(){return `${back}<div class="card" style="margin-top:14px"><h2>Ear training</h2><p>Play the mystery sound as often as you like, pick your three answers, then press Check. 5 XP per right answer. ${P.ear&&P.ear.n?"Your record: "+P.ear.right+" of "+P.ear.n*3+" right.":""}</p><div class="analogy"><b>Analogy.</b> Like a wine taster naming the grape: ratio is the flavour, level is the strength, the fade is the finish.</div><div id="earbox"></div></div>`}
+/* daily drill */
+function dailyView(){P.daily=P.daily||{};const t=today(),done=P.daily[t]!=null;let dots="";for(let k=6;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);const s=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");dots+=`<span title="${s}" style="display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;margin:2px;font-size:12px;background:${P.daily[s]!=null?"var(--teal)":"var(--line)"};color:${P.daily[s]!=null?"#0f2e2a":"inherit"}">${d.toLocaleDateString(undefined,{weekday:"narrow"})}</span>`}
+ return `${back}<div class="card" id="quiz" style="margin-top:14px"><h2>Daily drill</h2><p>8 questions: up to 5 from your mistakes, the rest mixed. Finish it each day for a 25 XP bonus.</p><p class="note">Last 7 days</p><div>${dots}</div><p>${done?"Today's drill is done ("+P.daily[t]+"%). You can go again for practice.":""}</p><button class="btn" id="startq">${done?"Drill again":"Start today's drill"}</button></div>`}
+function dailyList(){const miss=shuf(P.missed.map(qById).filter(Boolean)).slice(0,5);const rest=shuf(allQ.filter(x=>!miss.includes(x))).slice(0,8-miss.length);return shuf(miss.concat(rest))}
+/* notebook */
+const CATS=["Bass","Keys","Pad","Lead","Bell","Brass","Pluck","FX","Other"];let nbEdit=null,nbQ="";
+function nbView(){return `${back}<div class="card" style="margin-top:14px"><h2>Patch notebook</h2><p>Made a sound you like on the FM-1? Save it there (hold SAVE), then log it here so you remember what you did.</p>
+ <form id="nbf" style="display:grid;gap:12px">
+ <label class="ctl">Name<input id="nbn" required maxlength="60" style="display:block;width:100%;min-height:44px;font:16px Sora;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
+ <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px"><label class="ctl">Saved in preset slot<input id="nbs" type="number" min="1" max="128" style="display:block;width:100%;min-height:44px;font:16px Sora;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></label>
+ <label class="ctl">Type<select id="nbc">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></label></div>
+ <label class="ctl">What I changed (algorithm, ratios, envelope, FX…)<textarea id="nbt" rows="4" style="display:block;width:100%;font:16px Sora;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)"></textarea></label>
+ <div><button class="btn" type="submit" id="nbsave">Save to notebook</button> <button class="btn ghost" type="button" id="nbcancel" style="display:none">Cancel edit</button></div></form></div>
+ <div class="card"><h3>My sounds</h3><input id="nbq" placeholder="Search name, type or notes" style="width:100%;min-height:44px;font:16px Sora;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);margin-bottom:12px"><div id="nbl" class="list"></div></div>`}
+function nbList(){const l=$("nbl");if(!l)return;const q=nbQ.toLowerCase(),N=(P.notes||[]).filter(n=>!q||(n.name+" "+n.cat+" "+n.text).toLowerCase().includes(q));
+ l.innerHTML=N.length?N.map(n=>`<div class="lrow" style="cursor:default;grid-template-columns:52px 1fr"><div class="n" style="font-size:15px">${n.slot?esc(n.slot):"—"}</div><div><b>${esc(n.name)}</b> <span class="note">${esc(n.cat)} · ${esc(n.date)}</span><p style="white-space:pre-wrap">${esc(n.text||"")}</p><div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-ed="${esc(n.id)}" style="min-height:36px">Edit</button><button class="btn ghost" data-del="${esc(n.id)}" style="min-height:36px">Delete</button></div></div></div>`).join(""):`<p class="note">${(P.notes||[]).length?"No sounds match that search.":"No sounds yet. Your first one earns 10 XP."}</p>`;
+ l.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{const n=P.notes.find(x=>x.id===b.dataset.ed);if(!n)return;nbEdit=n.id;$("nbn").value=n.name;$("nbs").value=n.slot||"";$("nbc").value=n.cat;$("nbt").value=n.text||"";$("nbsave").textContent="Update";$("nbcancel").style.display="";$("nbn").focus()});
+ l.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){P.notes=P.notes.filter(x=>x.id!==b.dataset.del);save();nbList();toast("Deleted")}else{b.dataset.sure=1;b.textContent="Tap again to delete";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Delete"}},3000)}})}
+function nbWire(){const f=$("nbf");const reset=()=>{nbEdit=null;f.reset();$("nbsave").textContent="Save to notebook";$("nbcancel").style.display="none"};
+ $("nbcancel").onclick=reset;$("nbq").oninput=e=>{nbQ=e.target.value;nbList()};
+ f.onsubmit=e=>{e.preventDefault();P.notes=P.notes||[];const o={name:$("nbn").value.trim(),slot:$("nbs").value,cat:$("nbc").value,text:$("nbt").value.trim()};if(!o.name)return;
+  if(nbEdit){const n=P.notes.find(x=>x.id===nbEdit);if(n)Object.assign(n,o);save();toast("Updated")}else{o.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.date=today();P.notes.unshift(o);if(P.notes.length<=5)addXP(10);else save();toast("Saved to your notebook")}
+  reset();nbList()};nbList()}
+/* songs */
+const SONGS=[
+{id:"twinkle",t:"Twinkle Twinkle Little Star",lvl:"Easy · traditional",n:[60,60,67,67,69,69,67,65,65,64,64,62,62,60],tip:"All white keys. Use one finger first, then try three."},
+{id:"frere",t:"Frère Jacques",lvl:"Easy · traditional",n:[60,62,64,60,60,62,64,60,64,65,67,64,65,67],tip:"Great with ARP off and a bell or pluck preset."},
+{id:"ode",t:"Ode to Joy",lvl:"Easy · Beethoven",n:[64,64,65,67,67,65,64,62,60,60,62,64,64,62,62],tip:"Try it with a brass preset for a fanfare feel."},
+{id:"minorbass",t:"Minor groove bassline",lvl:"Medium · original",n:[57,57,60,57,62,62,60,55],tip:"Switch to MONO, pick a bass preset, press OCT− once. Any octave counts."},
+{id:"synthpop",t:"Synth-pop riff",lvl:"Medium · original",n:[60,64,67,72,67,64,57,60,64,69,64,60],tip:"C major then A minor shapes. Later, let ARP Up play the chords instead."},
+{id:"funkbass",t:"Funk bass walk",lvl:"Harder · original",n:[53,53,65,53,56,58,53,60,58,56],tip:"MONO mode, short envelope release, and keep it bouncy."}];
+let SG=null;
+function songsView(){return `${back}<div class="card" style="margin-top:14px"><h2>Song challenges</h2><p>Pick a tune, press Listen to hear it, then play it note by note. With your FM-1 connected (website or downloaded copy, in Chrome), the app hears your keys. Without it, tap the on-screen keys. Any octave counts. First clear of each song: 25 XP.</p>
+ <button class="btn ghost" id="mconn">${midiOn?"FM-1 connected":"Connect FM-1"}</button><p class="note" id="mstat">${midiOn?"Listening.":"Not connected: use the on-screen keys below."}</p></div>
+ <div class="list" id="sgl">${SONGS.map(s=>`<div class="lrow${P.songs&&P.songs[s.id]!=null?" done":""}" data-song="${s.id}" role="button" tabindex="0"><div class="n">${P.songs&&P.songs[s.id]!=null?"✓":"♪"}</div><div><b>${esc(s.t)}</b><p>${esc(s.lvl)} · ${s.n.length} notes</p></div><div class="badge">${P.songs&&P.songs[s.id]!=null?"Best: "+P.songs[s.id]+" slips":"+25 XP"}</div></div>`).join("")}</div><div id="sgbox"></div>`}
+function songOpen(id){const s=SONGS.find(x=>x.id===id);SG={s,i:0,slips:0};const box=$("sgbox");
+ let kb="";for(let n=60;n<=72;n++){const b=[1,3,6,8,10].includes(n%12);kb+=`<button class="tk${b?" b":""}" data-n="${n}" aria-label="${nn(n)}">${b?"":NN[n%12]}</button>`}
+ box.innerHTML=`<div class="card" style="margin-top:18px"><h3>${esc(s.t)}</h3><p class="note">${esc(s.tip)}</p><div id="sgn" style="display:flex;flex-wrap:wrap;gap:6px;margin:14px 0"></div><p id="sgmsg"></p>
+ <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px"><button class="btn mar" id="sglisten">▶ Listen</button><button class="btn ghost" id="sgreset">Restart</button></div><div class="tkb">${kb}</div></div>`;
+ $("sglisten").onclick=()=>{try{s.n.forEach((n,i)=>setTimeout(()=>playFM(1,1.5,true,hz(n),0.45),i*420))}catch(e){}};
+ $("sgreset").onclick=()=>songOpen(id);box.querySelectorAll(".tk").forEach(k=>k.onclick=()=>{const n=+k.dataset.n;try{playFM(1,1.5,true,hz(n),0.5)}catch(e){}songNote(n)});
+ noteHook=songNote;songDraw();box.scrollIntoView({behavior:"smooth"})}
+function songDraw(){const s=SG.s;$("sgn").innerHTML=s.n.map((n,i)=>`<span style="min-width:44px;text-align:center;padding:8px 6px;border-radius:10px;font-weight:600;background:${i<SG.i?"var(--teal)":i===SG.i?"var(--mar)":"var(--line)"};color:${i<=SG.i?"#fff":"inherit"}">${NN[n%12]}</span>`).join("");
+ $("sgmsg").textContent=SG.i>=s.n.length?"":"Next note: "+NN[s.n[SG.i]%12]+(SG.slips?" · slips: "+SG.slips:"")}
+function songNote(n){if(!SG||SG.i>=SG.s.n.length)return;const want=SG.s.n[SG.i];
+ if(n%12===want%12){SG.i++;if(SG.i>=SG.s.n.length){P.songs=P.songs||{};const first=P.songs[SG.s.id]==null;P.songs[SG.s.id]=first?SG.slips:Math.min(P.songs[SG.s.id],SG.slips);
+   songDraw();$("sgmsg").innerHTML=`<b>Song cleared${SG.slips?" with "+SG.slips+" slip"+(SG.slips>1?"s":""):" with no slips!"}</b>`;if(first)addXP(25);else save();
+   const r=document.querySelector(`[data-song="${SG.s.id}"]`);if(r){r.classList.add("done");r.querySelector(".n").textContent="✓";r.querySelector(".badge").textContent="Best: "+P.songs[SG.s.id]+" slips"}return}}
+ else SG.slips++;songDraw()}
+/* FL projects */
+const FLP=[
+{id:"beat",t:"Beat with an FM-1 bassline",s:"FL drums plus a bassline played on the FM-1",steps:["New project, set tempo to 100 BPM.","In the Channel Rack, program a 4-on-the-floor kick, a clap on beats 2 and 4, and 8th-note hi-hats.","Press F10 > MIDI, enable the FM-1 in the Input list.","On the FM-1: pick a bass preset, EDIT > MONO, press OCT− once.","Add the MIDI Out plugin; match its port and channel to the FM-1 (GLO page 1).","Open MIDI Out's Piano Roll and draw the Minor groove bassline from Song challenges (A A C A D D C G), one note per beat.","Press Play: FL's drums and the FM-1's bass play together. Tweak the FM-1's ENV release until the bass is punchy.","Cable the FM-1's output into your audio interface, choose that input on a Mixer track and record 8 bars as audio.","Balance the drums and bass in the Mixer and export a WAV (File > Export)."]},
+{id:"pad",t:"Ambient pad loop",s:"Slow FM-1 chords with FL effects",steps:["New project, tempo 80 BPM.","On the FM-1: choose a strings or pad preset, set ENV attack high and release high.","In FX, turn on Reverb (Hall) and Delay; save the patch and log it in your Patch notebook.","Route the FM-1 audio into a Mixer track and arm it.","Record 4 chords, 2 bars each: C major, A minor, F major, G major.","Add Fruity Reeverb 2 on that track for extra space.","Loop it in the Playlist and add a soft FL hi-hat or shaker pattern on top.","Export the loop and give it a name."]},
+{id:"sytrus",t:"FM-1 plays FL's own FM synth",s:"Compare the FM-1 with Sytrus, FL's built-in FM synth",steps:["Enable the FM-1 as a MIDI Input (F10 > MIDI).","Add Sytrus (or FLEX) to the Channel Rack and select it.","Play the FM-1 keys: you're now playing Sytrus, not the FM-1's own engine.","Browse a few Sytrus presets and find one similar to an FM-1 favourite.","Open Sytrus's operator matrix and spot the carriers and modulators, just like the FM-1's algorithms.","Record a short melody into the Piano Roll with the FM-1's keys (press Record, choose Notes).","Copy the same notes to MIDI Out so the FM-1 plays them too, and compare the two sounds."]}];
+function flDone(p){return P.fl&&P.fl[p.id]&&p.steps.every((_,i)=>P.fl[p.id][i])}
+function flView(){P.fl=P.fl||{};return `${back}<div class="card" style="margin-top:14px"><h2>FL Studio projects</h2><p>Follow along with FL Studio and the FM-1. Tick each step as you go: 5 XP per step and 40 XP for finishing a project. Lesson 10 covers the set-up.</p></div>
+ ${FLP.map(p=>`<div class="card"><h3>${esc(p.t)}${flDone(p)?" ✓":""}</h3><p class="note">${esc(p.s)}</p>${p.steps.map((st,i)=>`<label class="mission" style="margin:8px 0"><input type="checkbox" data-fp="${p.id}" data-fi="${i}" ${P.fl[p.id]&&P.fl[p.id][i]?"checked":""}><span><b>${i+1}.</b> ${esc(st)}</span></label>`).join("")}</div>`).join("")}`}
+function flWire(){document.querySelectorAll("[data-fp]").forEach(c=>c.onchange=()=>{const p=FLP.find(x=>x.id===c.dataset.fp),i=+c.dataset.fi;P.fl[p.id]=P.fl[p.id]||{};const was=flDone(p);
+ if(c.checked&&!P.fl[p.id][i]){P.fl[p.id][i]=true;if(!flDone(p))addXP(5)}else if(!c.checked){P.fl[p.id][i]=false;save()}
+ if(!was&&flDone(p)){addXP(45);toast("Project complete: "+p.t+" (+45 XP)");route()}})}
+const GL=[["Operator","One sine-wave tone with its own envelope. The FM-1 has six.",2],["Carrier","An operator you hear directly.",2],["Modulator","An operator that wobbles another's pitch to change its tone colour.",2],["Algorithm","The wiring of the six operators. 32 to choose from.",3],["Feedback","An operator modulating itself (0–7). Adds grit, then noise.",3],["Ratio","Modulator frequency divided by carrier frequency. Whole numbers sound musical; odd ones sound like bells.",2],["FreqCoarse / FreqFine","The operator settings that set its ratio.",2],["Envelope (ADSR)","Attack, Decay, Sustain, Release: how a sound changes over time.",4],["LFO","A slow wobble for vibrato (PMD) or tremolo (AMD).",4],["PMD / AMD","LFO pitch depth (vibrato) and amplitude depth (tremolo).",4],["Effects (FX)","Filter, Reverb, Delay, Distortion, Chorus, Phaser.",4],["Arpeggiator (ARP)","Plays held chord notes one at a time.",5],["Latch","Keeps the arpeggio going after you let go.",5],["Gate","How long each arpeggio note lasts.",5],["Swing","A shuffle feel for the arpeggio.",5],["Sequencer (SEQ)","Records a looping pattern step by step.",6],["Ratchet","A step repeated 2–4 times quickly (v16).",6],["MONO / POLY","One note at a time vs chords.",6],["Preset","A stored sound. 128 slots, browse with PRESETS.",1],["SAVE","Press and hold to store the current sound.",1],["OCT− / OCT+","Shift the keys by octaves; press both to reset.",1],["Transpose","Hold an OCT button and turn ALGORITHM (±12 semitones).",1],["MIDI","Instructions like note and velocity, not audio.",7],["MIDI channel","Like a walkie-talkie channel. Set Note Channel on GLO page 1.",7],["Bluetooth MIDI","Long-press HOME to toggle; the LED is solid when connected.",7],["SysEx (.syx)","Data files such as DX7 banks of 32 voices.",7],["Multitimbral","Several different sounds at once on different channels (v16).",8],["Polyphony","How many notes can sound at once: 12, or 20 after v16.",8],["Firmware","The FM-1's operating system; update with care.",8],["Factory reset","GLO page 2, knob 1 then knob 4. Erases your edits.",8],["MIDI Out (FL Studio)","FL plugin that sends notes to the FM-1.",9],["GLO","Global settings: MIDI channels, pitch bend, reset.",4],["HOME","Back to the main screen; long-press for Bluetooth.",1]];
+let SQ="";
+function searchIndex(){const I=[],pos=li=>ORDER.indexOf(li)+1;
+ L.forEach((l,li)=>I.push({k:"Lesson "+pos(li),t:l.t+(unl(stageOf(li))?"":" (locked)"),x:[l.s,...l.learn,l.an,l.mission].join(" "),go:"lesson-"+pos(li)}));
+ GL.forEach(g=>I.push({k:"Glossary",t:g[0],x:g[1],go:"lesson-"+pos(g[2])}));
+ PX.forEach(f=>I.push({k:"Preset explorer",t:f.t,x:f.tick+" "+f.hear+" "+((P.px&&P.px[f.id]&&P.px[f.id].slots)?"My presets: "+P.px[f.id].slots:""),go:"presets"}));
+ RC.forEach(r=>I.push({k:"Recipe",t:r.t,x:r.steps.join(" "),go:"recipes"}));
+ FLP.forEach(p=>I.push({k:"FL Studio project",t:p.t,x:p.s+" "+p.steps.join(" "),go:"fl"}));
+ SONGS.forEach(s=>I.push({k:"Song",t:s.t,x:s.lvl+" "+s.tip,go:"songs"}));
+ KT.forEach(k=>I.push({k:"Knob tour",t:k[0],x:k[1]+" "+k[2],go:"knobs"}));
+ HELP.forEach(x=>I.push({k:"Troubleshooting",t:x.t,x:x.a.join(" "),go:"help"}));
+ (P.notes||[]).forEach(n=>I.push({k:"My notebook",t:n.name,x:n.cat+" "+(n.slot?"slot "+n.slot+" ":"")+(n.text||""),go:"notebook"}));
+ allQ.forEach(q=>I.push({k:"Quiz question · lesson "+pos(q.li),t:q.q,x:"Answer: "+q.ok+". "+q.why,go:"lesson-"+pos(q.li)}));
+ [["Sound lab","Hear FM: change ratio and modulator level","lab"],["Play along","Connect the FM-1 over USB MIDI in Chrome and play challenges","play"],["Ear training","Guess ratio, brightness and fade","ear"],["Daily drill","8 questions from your mistakes","daily"],["Final exam","15 random questions, 80% to pass","exam"],["Move your progress","Copy or load a progress code between the online app and the download","home"]].forEach(a=>I.push({k:"Feature",t:a[0],x:a[1],go:a[2]}));
+ return I}
+function hl(s,terms){let h=esc(s);for(const t of terms){if(!t)continue;h=h.replace(new RegExp("("+esc(t).replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","gi"),"<mark>$1</mark>")}return h}
+function snip(x,terms){const lx=x.toLowerCase();let i=-1;for(const t of terms){i=lx.indexOf(t);if(i>=0)break}if(i<0)return x.slice(0,140)+(x.length>140?"…":"");const a=Math.max(0,i-60);return (a?"…":"")+x.slice(a,a+170)+(a+170<x.length?"…":"")}
+function searchView(){const terms=SQ.toLowerCase().split(/\s+/).filter(Boolean);
+ if(!terms.length)return `<h2>Search</h2><p class="note">Type in the search bar above: a button (SAVE, GLO), an idea (feedback, latch), a sound (bass, bell) or anything from your notebook.</p>`;
+ const R=searchIndex().map(it=>{const T=it.t.toLowerCase(),X=it.x.toLowerCase();let sc=0;for(const t of terms){if(T.includes(t))sc+=3;else if(X.includes(t))sc+=1;else return null}return [sc,it]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,40);
+ return `<h2>${R.length?R.length+(R.length===40?"+":"")+" results":"No results"} for “${esc(SQ)}”</h2>${R.length?"":`<p class="note">Try a shorter word, like "env" or "arp".</p>`}<div class="list">${R.map(([,it])=>`<div class="lrow sr" data-go="${esc(it.go)}" role="button" tabindex="0" style="grid-template-columns:1fr"><div><span class="note">${esc(it.k)}</span><br><b>${hl(it.t,terms)}</b><p>${hl(snip(it.x,terms),terms)}</p></div></div>`).join("")}</div>`}
+const HELP=[
+{t:"I changed the envelope Release but hear no difference",a:["Release only plays after you LET GO of a key. Hold the note for a second, then release and listen to the tail.","If the sound fades to silence while you're still holding (pianos, plucks, bells), there's nothing left for Release to stretch. Turn Sustain (ENV knob 3) up to 8 first.","ARP and SEQ cut notes short. Turn both off while testing.","Test it: press ENV, set Sustain (knob 3) to 8 and Release (knob 4) to 0. Play and let go: it stops dead. Now set Release to 8. Play and let go: it fades out slowly.","Still nothing? Edit the carriers' own envelopes: press EDIT, choose a carrier's OP key (carriers are usually the bottom row of the algorithm picture), go to page 1 and change Rate 4. On DX7-style synths, Rate 4 is the release, and a lower value means a longer fade."]},
+{t:"I changed the LFO but the sound doesn't wobble",a:["LFO depth needs a second setting turned up too. For vibrato, PMD (page 1, knob 3) AND Pitch Sens (page 2) must both be above 0. Many presets have Pitch Sens at 0, so PMD alone does nothing.","Check Delay on LFO page 2. A high Delay means the wobble only starts after you've held the note for a while. Set it to 0 while testing.","Speed near 0 is so slow it sounds like nothing is happening. Try around 30–40.","Test it: press LFO. On page 1 set Wave to Triangle, Speed to about 35, PMD to about 50, and AMD to 0. Press SELECT for page 2 and set Delay to 0 and Pitch Sens to 5 or more. Hold a long note: you should hear vibrato.","Tremolo (AMD) also needs each carrier's A ModSens turned up: EDIT > carrier OP > page 4 > A ModSens 1–3."]},
+{t:"My changes disappear when I switch presets",a:["Edits change the sound you're playing, but they aren't stored until you press and hold SAVE (until \"Preset Saved\" shows).","Saving overwrites that preset slot. Log what you changed in the Patch notebook so you can find it again."]},
+{t:"A knob doesn't do what the screen says",a:["The four knobs change job with each mode button (FX, ENV, LFO, EDIT, GLO, ARP, SEQ). Check the labels on the bottom bar of the screen.","Some modes have several pages. Press SELECT to move between them.","Firmware v15 widened many ranges (from 1–10 to 1–100), so small turns can sound subtle. Turn further."]},
+{t:"No sound at all",a:["Turn MASTER up. Headphones plugged in mute the speaker.","Check the octave: press OCT− and OCT+ together to reset.","If you're playing from FL Studio or another device, make sure the MIDI channels match (GLO page 1)."]},
+{t:"Play along can't connect",a:["The claude.ai version can't use MIDI. Use the FM-1 Academy website or the downloaded file in Chrome or Edge.","Close FL Studio first: on Windows only one program can use the FM-1's MIDI at a time.","If Chrome asks about MIDI devices, click Allow. Otherwise click the icon left of the address bar and allow MIDI."]}];
+function helpView(){return `<h2>Troubleshooting</h2><p class="note">Quick fixes for the things that trip up most new FM-1 owners. Tap a question to open it.</p>${HELP.map(h=>`<details class="card"><summary style="cursor:pointer;font-weight:600;min-height:32px">${esc(h.t)}</summary><ul class="tight" style="margin-top:12px">${h.a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`).join("")}`}
+const KT=[
+["Set up","Press HOME. Make sure ARP and SEQ are off. Turn PRESETS to a sound that keeps playing while you hold a key (an organ, brass or strings sound). Write down its number. Don't press SAVE at any point during this tour.","You're tuning a borrowed guitar: play with it freely, then hand it back as it was."],
+["Attack (ENV knob 1)","Press ENV. Turn knob 1 from 0 up to about 6. Play and hold a key.","The note now fades in instead of starting instantly, like a violin bow easing onto the string. Set it back to where it was."],
+["Sustain and Decay (ENV knobs 2 and 3)","Turn Sustain (knob 3) down to about 2, and Decay (knob 2) to the middle. Hold a key.","Loud strike, then it drops to a quieter level, like a piano note settling. Put Sustain back to 8."],
+["Release (ENV knob 4)","Set Release to 0, play and let go. Then set it to 8, play and let go.","At 0 the sound stops dead when you lift your finger; at 8 it rings on like a cymbal fading."],
+["Vibrato (LFO)","Press LFO. Page 1: Wave Triangle, Speed about 35, PMD about 50. Press SELECT for page 2: Delay 0, Pitch Sens 5 or more. Hold a note.","The pitch wobbles like a singer's vibrato. Try Speed faster and slower, then set PMD back to 0."],
+["Filter (FX)","Press FX. Use SELECT to highlight Filter and turn it on with knob 4. Choose Low Pass and slowly turn the cutoff down, then raise Q.","Cutoff down sounds like putting a blanket over the speaker. Q up adds a whistly peak. Turn the Filter off again with knob 4."],
+["Space effects (FX)","Still in FX: turn on Reverb (Hall), listen; then Delay; then Chorus. Turn each one off before trying the next.","Reverb moves you from a bedroom to a cathedral. Delay is an echo across a canyon. Chorus is one singer becoming a small choir."],
+["Grit effects (FX)","Turn on Distortion, then Phaser, one at a time. Turn each off after.","Distortion is a guitar amp turned up too far. Phaser is a jet swooshing past."],
+["Algorithm","Turn ALGORITHM a few clicks and play after each one. Then turn it back to the original number.","Same ingredients, different recipe: some sound hollow, some like organs, some metallic."],
+["Modulator level (EDIT)","Press EDIT. Press the OP key of a modulator (an operator stacked on top in the algorithm picture). Use SELECT to reach the page with Out Level, and turn it down, then up.","Down = duller and softer, up = brighter and buzzier. That's FM brightness. Put it back."],
+["Ratio (EDIT)","On that same modulator, find the tuning page (FreqCoarse). Change it from its value to 2, 3, then 7, playing each time.","The tone colour changes character: hollow, brassy, glassy. Like changing which overtones the singer adds. Return it to the original value."],
+["Feedback (EDIT > GLO)","In EDIT, press the GLO key and turn Feedback from 0 up to 7, playing as you go.","A little adds grit, like a microphone near its speaker; at 7 it turns into noise. Set it back."],
+["Mono vs Poly (EDIT)","Press the MONO key, play a chord, then press POLY and play it again.","Mono plays one note at a time (a trumpet); poly plays all of them (a piano)."],
+["Get the original back","Turn PRESETS one click away, then back to your preset number. Because you didn't SAVE, it should reload as it was. If your edits are still there, switch the FM-1 off and on.","Like closing a document without saving: the original file is untouched."]];
+function ktView(){P.kt=P.kt||{};return `${back}<div class="card" style="margin-top:14px"><h2>Knob tour</h2><p>Hear what every main control does, one at a time, on a single preset. Tick each stop as you finish it: 5 XP each and 30 XP for the whole tour. Change one thing at a time, listen, then put it back.</p><div class="analogy"><b>Analogy.</b> Like learning a car's dashboard: press each button once, see what it does, then reset it before the next.</div></div>
+ <div class="card">${KT.map((k,i)=>`<label class="mission" style="margin:10px 0"><input type="checkbox" data-kt="${i}" ${P.kt[i]?"checked":""}><span><b>${i+1}. ${esc(k[0])}.</b> ${esc(k[1])}<br><span class="note">Listen for: ${esc(k[2])}</span></span></label>`).join("")}</div>`}
+function ktWire(){document.querySelectorAll("[data-kt]").forEach(c=>c.onchange=()=>{const i=+c.dataset.kt,was=KT.every((_,k)=>P.kt[k]);
+ if(c.checked&&!P.kt[i]){P.kt[i]=true;addXP(5)}else if(!c.checked){P.kt[i]=false;save()}
+ if(!was&&KT.every((_,k)=>P.kt[k])){addXP(30);toast("Knob tour complete! +30 XP")}})}
+function route(){const h=location.hash.slice(1)||"home",v=$("view");Q=null;noteHook=null;SG=null;let m;
+  if((m=h.match(/^lesson-(\d+)$/))&&ORDER[+m[1]-1]!=null&&!unl(stageOf(ORDER[+m[1]-1]))&&PEEK!==h){v.innerHTML=lockedHTML("Lesson "+m[1]+": "+L[ORDER[+m[1]-1]].t,stageOf(ORDER[+m[1]-1]),h)}
+  else if(h==="ear"&&!unl(1)&&PEEK!==h)v.innerHTML=back+lockedHTML("Ear training",1,h);
+  else if((h==="recipes"||h==="fl")&&!unl(2)&&PEEK!==h)v.innerHTML=back+lockedHTML(h==="fl"?"FL Studio projects":"Sound design recipes",2,h);
+  else if(h==="knobs"){v.innerHTML=ktView();ktWire()}
+  else if(h==="help")v.innerHTML=helpView();
+  else if(h==="search")v.innerHTML=searchView();
+  else if(h==="presets"){v.innerHTML=presetsView();presetsWire()}
+  else if(h==="recipes"){v.innerHTML=recipesView();recipesWire()}
+  else if((m=h.match(/^lesson-(\d+)$/))&&ORDER[+m[1]-1]!=null){const i=ORDER[+m[1]-1];v.innerHTML=lesson(i);labInit();
+    $("mis").onchange=e=>{if(e.target.checked&&!P.missions[i]){P.missions[i]=true;addXP(20);toast("+20 XP. Mission complete!")}else if(!e.target.checked){P.missions[i]=false;save()}};
+    $("startq").onclick=()=>startQuiz(shuf(allQ.filter(x=>x.li===i)),"lesson",i)}
+  else if(h==="practice")v.innerHTML=practiceView();
+  else if(h==="ear"){v.innerHTML=earView();earNew()}
+  else if(h==="daily"){v.innerHTML=dailyView();$("startq").onclick=()=>startQuiz(dailyList(),"daily")}
+  else if(h==="notebook"){v.innerHTML=nbView();nbWire()}
+  else if(h==="songs"){v.innerHTML=songsView();$("mconn").onclick=midiConnect;noteHook=null}
+  else if(h==="fl"){v.innerHTML=flView();flWire()}
+  else if(h==="play"){v.innerHTML=playView();renderCh();wireTransfer();$("mconn").onclick=midiConnect}
+  else if(h==="lab"){v.innerHTML=`<div class="card"><h2>Sound lab</h2><p>A two-operator FM experiment: one carrier (the singer) and one modulator (the chair shaker). Change the ratio and level, then press Play to hear what your FM-1's operators do.</p>${labHTML()}</div>`;labInit()}
+  else if(h==="exam"){const n=Object.keys(P.done).length;v.innerHTML=`<div class="card" id="quiz"><h2>Final exam</h2><p>15 random questions from every lesson. Score 80% to earn the FM-1 Adept badge and 150 XP. Best so far: ${P.exam}%.</p>${n<L.length?`<p class="note">Tip: you've mastered ${n} of ${L.length} lessons. You can try now, but finishing them first helps.</p>`:""}<button class="btn mar" id="startq">Start exam</button></div>`;
+    $("startq").onclick=()=>startQuiz(shuf(allQ).slice(0,15),"exam")}
+  else if(h==="review"){const list=P.missed.map(qById).filter(Boolean);v.innerHTML=`<div class="card" id="quiz"><h2>Review mistakes</h2>${list.length?`<p>${list.length} question${list.length>1?"s":""} you got wrong before. Answer correctly to clear each one and earn XP.</p><button class="btn" id="startq">Start review</button>`:`<p>Nothing to review. Every question you miss lands here so you can retry it later.</p><a class="btn ghost" href="#home">Back to lessons</a>`}</div>`;
+    if(list.length)$("startq").onclick=()=>startQuiz(shuf(list),"review")}
+  else{v.innerHTML=home()+transferHTML();wireTransfer()}
+  if(h!=="home")window.scrollTo({top:document.querySelector("main").offsetTop-10,behavior:"smooth"})}
+document.addEventListener("click",e=>{const pk=e.target.closest("[data-peek]");if(pk){PEEK=pk.dataset.peek;route();return}if(e.target.id==="bigbtn"){P.big=!P.big;header();save();return}const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return}const sg=e.target.closest("[data-song]");if(sg)songOpen(sg.dataset.song)});
+document.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest(".lrow[data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.hash=g.dataset.go}const sg=e.target.closest&&e.target.closest("[data-song]");if(sg&&(e.key==="Enter"||e.key===" ")){e.preventDefault();songOpen(sg.dataset.song)}});
+window.addEventListener("hashchange",route);
+$("sq").addEventListener("input",e=>{SQ=e.target.value;if(location.hash!=="#search"){if(SQ.trim())location.hash="search"}else $("view").innerHTML=searchView()});
+$("sq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();SQ=e.target.value;if(location.hash!=="#search")location.hash="search";else $("view").innerHTML=searchView()}});
+local();if(P.big===undefined&&window.innerWidth<600)P.big=true;header();route();
+(async()=>{try{if(!window.claude||!claude.use)return;const d=await claude.use("db"),u=await claude.use("user");if(!d||!u)return;
+  const id=await u.id();if(!id)return;db=d;docRef=db.collection("data/users/"+id).doc("progress");
+  const snap=await docRef.get();const val=snap&&(snap.data?snap.data():snap);
+  if(val&&val.p){const remote=JSON.parse(val.p);if((remote.xp||0)>=P.xp){P=Object.assign(P,remote);header();if(!Q)route()}else save()}else save()}catch(e){}})();
+}
+</script>
+</body>
+</html>
