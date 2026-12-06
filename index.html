@@ -84,6 +84,15 @@ html.big .lrow{padding:16px}html.big .lrow p{font-size:16px}html.big .mission in
 html.big h3{font-size:23px}html.big .fb{font-size:18px}
 .srch{margin-top:14px}.srch input{width:100%;min-height:48px;font:16px Sora;padding:0 16px;border-radius:24px;border:0;background:#f1ecf4;color:#1d1820}
 mark{background:#ffe08a;color:#1d1820;border-radius:3px;padding:0 1px}
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.qd{all:unset;cursor:pointer;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 14px Sora;border:2px solid var(--line);background:var(--card)}
+.qd.ok{background:var(--teal);border-color:var(--teal);color:#0f2e2a}.qd.no{background:var(--warn);border-color:var(--warn);color:#fff}.qd.ans{background:var(--mute);border-color:var(--mute);color:var(--card)}
+.qd.cur{outline:3px solid var(--mar);outline-offset:2px}
+.opt.picked{border-color:var(--mar);background:light-dark(#fbeef2,#33232b)}
+.qbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.rv{border-left:4px solid var(--teal);padding:10px 14px;margin:12px 0;background:light-dark(#f6f9f8,#222a28);border-radius:0 10px 10px 0}.rv.no{border-color:var(--warn);background:light-dark(#fdf3f2,#2d2222)}
+.rv p{margin:.35em 0}.okc{color:var(--teal-d)}.noc{color:var(--warn)}
+html.big .qd{width:48px;height:48px;font-size:16px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--panel);color:#fff;padding:12px 20px;border-radius:24px;box-shadow:0 8px 30px #0006;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .note{font-size:13px;color:var(--mute)}
@@ -105,6 +114,7 @@ ul.tight{padding-left:20px;margin:.4em 0}ul.tight li{margin:.25em 0}
     <a class="btn ghost" href="#play" style="color:#f1ecf4">Play along</a>
     <a class="btn ghost" href="#review" style="color:#f1ecf4">Review mistakes <span id="misscount"></span></a>
     <a class="btn ghost" href="#exam" style="color:#f1ecf4">Final exam</a>
+    <a class="btn ghost" href="#history" style="color:#f1ecf4">History</a>
     <a class="btn ghost" href="#help" style="color:#f1ecf4">Help</a>
     <button class="btn ghost" id="bigbtn" style="color:#f1ecf4">Big buttons: off</button>
   </nav>
@@ -288,10 +298,11 @@ function planHTML(){const t=today(),y=new Date();y.setDate(y.getDate()-1);const 
   const nd=items.filter(x=>x[0]).length;
   const nudge=act?(nd===3?"Today's plan is complete. Great work!":"Nice, you've practised today. "+(3-nd)+" to go."):(P.streak.n&&P.streak.last===ys?"You haven't practised yet today. Your "+P.streak.n+"-day streak ends at midnight!":"You haven't practised yet today. Five minutes is enough.");
   return `<div class="card plan"><h3>Today's plan</h3><p class="${act?"note":"nudge"}">${esc(nudge)}</p>${items.map(x=>`<a class="planrow${x[0]?" done":""}" href="#${x[1]}"><span class="tick">${x[0]?"✓":""}</span><span>${esc(x[2])}</span></a>`).join("")}</div>`}
-function home(){const n=Object.keys(P.done).filter(k=>P.done[k]).length;
-  return planHTML()+`<h2>${n===0?"Start with lesson 1":n===L.length?"All lessons done. Take the final exam!":"Keep going: "+n+" of "+L.length+" lessons mastered"}</h2>
+function home(){const n=Object.keys(P.done).filter(k=>P.done[k]).length,rd=Object.keys(P.seen||{}).length;
+  const cont=P.lastL!=null&&!P.done[P.lastL]?`<a class="btn" href="#lesson-${ORDER.indexOf(P.lastL)+1}" style="margin-bottom:16px">Continue: lesson ${ORDER.indexOf(P.lastL)+1}, ${esc(L[P.lastL].t)}</a>`:"";
+  return cont+planHTML()+`<p class="note">Lessons opened: ${rd} of ${L.length} · mastered: ${n} of ${L.length} · quizzes taken: ${(P.att||[]).length}</p>`+`<h2>${n===0?"Start with lesson 1":n===L.length?"All lessons done. Take the final exam!":"Keep going: "+n+" of "+L.length+" lessons mastered"}</h2>
   <p class="note">Lessons go from hands-on basics to the detailed stuff. Score 80% on a lesson's quiz to light up its key; master a whole stage to unlock the next one.</p>
-  ${STAGES.map((s,si)=>{const ok=unl(si);return `<h3 style="margin-top:22px">${esc(s.n)}${ok?"":" (locked)"}</h3><p class="note" style="margin-top:0">${esc(s.d)}</p><div class="list">${s.ls.map(li=>{const p=ORDER.indexOf(li),l=L[li];return `<div class="lrow${P.done[li]?" done":""}${ok?"":" locked"}" data-go="lesson-${p+1}" role="button" tabindex="0"><div class="n">${P.done[li]?"✓":p+1}</div><div><b>${esc(l.t)}</b><p>${esc(l.s)}</p></div><div class="badge">${ok?(P.best[li]!=null?"Best "+P.best[li]+"%":"New")+(P.missions[li]?" · Mission ✓":""):"Locked"}</div></div>`}).join("")}</div>`}).join("")}`}
+  ${STAGES.map((s,si)=>{const ok=unl(si);return `<h3 style="margin-top:22px">${esc(s.n)}${ok?"":" (locked)"}</h3><p class="note" style="margin-top:0">${esc(s.d)}</p><div class="list">${s.ls.map(li=>{const p=ORDER.indexOf(li),l=L[li];return `<div class="lrow${P.done[li]?" done":""}${ok?"":" locked"}" data-go="lesson-${p+1}" role="button" tabindex="0"><div class="n">${P.done[li]?"✓":p+1}</div><div><b>${esc(l.t)}</b><p>${esc(l.s)}</p></div><div class="badge">${ok?(P.best[li]!=null?"Best "+P.best[li]+"%":P.seen&&P.seen[li]?"Read":"New")+(P.missions[li]?" · Mission ✓":""):"Locked"}</div></div>`}).join("")}</div>`}).join("")}`}
 /* preset explorer */
 const PX=[
 {id:"ep",t:"Electric pianos",tick:"A carrier and modulator at ratio 1:1 for the body, plus a high-ratio modulator (around 14) that fades in a flash for the metallic 'tine' at the start.",hear:"Listen for a bright ding that mellows within a second. Play softly and hard if your firmware has velocity.",p:()=>{playFM(1,3,true,220,1.8);playFM(14,0.6,true,220,0.3)}},
@@ -334,27 +345,41 @@ function lesson(i){const l=L[i];
   <div class="card"><h3>Mission on your FM-1</h3><label class="mission"><input type="checkbox" id="mis" ${P.missions[i]?"checked":""}><span>${esc(l.mission)} <span class="note">(+20 XP)</span></span></label></div>
   <div class="card" id="quiz"><h3>Quiz</h3><p>${l.q.length} questions. 10 XP per correct answer. Score 80% or more to master this lesson.</p><button class="btn" id="startq">Start quiz</button></div>`}
 let Q=null;
-function startQuiz(list,mode,li){Q={list,mode,li,i:0,right:0};askQ()}
-function askQ(){const box=$("quiz");const x=Q.list[Q.i];const opts=shuf(x.opts);
-  box.innerHTML=`<p class="prog">Question ${Q.i+1} of ${Q.list.length}${Q.mode!=="lesson"?" · from lesson "+(x.li+1):""}</p><h3>${esc(x.q)}</h3>
-  <div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${esc(o)}</button>`).join("")}</div><div id="after"></div>`;
-  box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(box.dataset.lock==="1")return;box.dataset.lock="1";
-    const pick=opts[+b.dataset.k],good=pick===x.ok;
-    box.querySelectorAll(".opt").forEach(o=>{if(opts[+o.dataset.k]===x.ok)o.classList.add("right")});
-    if(good){Q.right++;P.missed=P.missed.filter(m=>m!==x.id);if(Q.mode!=="exam")addXP(10)}else{b.classList.add("wrong");if(!P.missed.includes(x.id))P.missed.push(x.id);save();header()}
-    $("after").innerHTML=`<div class="fb"><b>${good?"Correct!":"Not quite."}</b> ${esc(x.why)}</div><button class="btn" id="nextq">${Q.i+1<Q.list.length?"Next":"See result"}</button>`;
-    $("nextq").onclick=()=>{box.dataset.lock="0";Q.i++;Q.i<Q.list.length?askQ():result()};$("nextq").focus()})}
-function result(){const pct=Math.round(Q.right/Q.list.length*100),box=$("quiz");let msg="";
+const MODEN={lesson:"Lesson quiz",exam:"Final exam",daily:"Daily drill",review:"Review mistakes"};
+function startQuiz(list,mode,li){Q={list,mode,li,i:0,ans:list.map(x=>({opts:shuf(x.opts),pick:null}))};askQ()}
+function qnav(){return `<div class="qnav" aria-label="Questions">${Q.list.map((x,k)=>{const a=Q.ans[k];const c=a.pick==null?"":Q.mode==="exam"?" ans":a.pick===x.ok?" ok":" no";return `<button class="qd${c}${k===Q.i?" cur":""}" data-qi="${k}" aria-label="Question ${k+1}${a.pick==null?", not answered":""}">${k+1}</button>`}).join("")}</div>`}
+function askQ(){const box=$("quiz"),x=Q.list[Q.i],a=Q.ans[Q.i],exam=Q.mode==="exam",show=a.pick!=null&&!exam;
+ const answered=Q.ans.filter(z=>z.pick!=null).length,all=answered===Q.list.length;
+ box.innerHTML=`<p class="prog">${MODEN[Q.mode]} · question ${Q.i+1} of ${Q.list.length}${Q.mode!=="lesson"?" · from lesson "+(ORDER.indexOf(x.li)+1):""} · ${answered} answered</p>${qnav()}<h3>${esc(x.q)}</h3>
+ <div class="opts">${a.opts.map((o,k)=>{let c="";if(show){if(o===x.ok)c=" right";else if(o===a.pick)c=" wrong"}else if(exam&&o===a.pick)c=" picked";return `<button class="opt${c}" data-k="${k}">${esc(o)}</button>`}).join("")}</div>
+ ${show?`<div class="fb"><b>${a.pick===x.ok?"Correct!":"Not quite."}</b> ${esc(x.why)}</div>`:exam&&a.pick!=null?`<p class="note">Answer saved. You can change it until you submit.</p>`:""}
+ <div class="qbar"><button class="btn ghost" id="qprev" ${Q.i?"":"disabled"}>← Back</button><button class="btn ghost" id="qnext" ${Q.i+1<Q.list.length?"":"disabled"}>Next →</button><button class="btn${all?"":" ghost"}" id="qfin" ${all?"":"disabled"}>${exam?"Submit exam":"See result"}</button></div>
+ ${all?"":`<p class="note">Tap a number to jump to any question. Answer them all to finish.</p>`}`;
+ box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(a.pick!=null&&!exam)return;a.pick=a.opts[+b.dataset.k];
+   if(!exam){if(a.pick===x.ok){P.missed=P.missed.filter(m=>m!==x.id);addXP(10)}else{if(!P.missed.includes(x.id))P.missed.push(x.id);save();header()}}
+   askQ()});
+ box.querySelectorAll("[data-qi]").forEach(b=>b.onclick=()=>{Q.i=+b.dataset.qi;askQ()});
+ $("qprev").onclick=()=>{if(Q.i){Q.i--;askQ()}};$("qnext").onclick=()=>{if(Q.i+1<Q.list.length){Q.i++;askQ()}};$("qfin").onclick=()=>{if(all)result()}}
+function reviewHTML(items){return items.map(([id,pick],k)=>{const x=qById(id);if(!x)return"";const ok=pick===x.ok;return `<div class="rv ${ok?"ok":"no"}"><p class="note">Question ${k+1} · lesson ${ORDER.indexOf(x.li)+1}: ${esc(L[x.li].t)}</p><b>${esc(x.q)}</b><p>Your answer: <b class="${ok?"okc":"noc"}">${pick==null?"(not answered)":esc(pick)}</b> ${ok?"✓":"✗"}</p>${ok?"":`<p>Correct answer: <b class="okc">${esc(x.ok)}</b></p>`}<p class="note">${esc(x.why)}</p></div>`}).join("")}
+function result(){const box=$("quiz");Q.right=Q.list.filter((x,k)=>Q.ans[k].pick===x.ok).length;const pct=Math.round(Q.right/Q.list.length*100);let msg="";
+  if(Q.mode==="exam")Q.list.forEach((x,k)=>{if(Q.ans[k].pick===x.ok)P.missed=P.missed.filter(m=>m!==x.id);else if(!P.missed.includes(x.id))P.missed.push(x.id)});
   if(Q.mode==="lesson"){const i=Q.li;P.best[i]=Math.max(P.best[i]||0,pct);P.lq=today();
     if(pct>=80&&!P.done[i]){const si=stageOf(i);P.done[i]=true;addXP(30);msg="Lesson mastered! +30 XP bonus and its key lights up.";if(si+1<STAGES.length&&unl(si+1)){msg+=" You've unlocked "+STAGES[si+1].n+"!";setTimeout(()=>toast(STAGES[si+1].n+" unlocked!"),900)}}
     else msg=pct>=80?"Still mastered. Nice refresher.":"You need 80% to master it. Missed questions go into Review mistakes."}
-  else if(Q.mode==="exam"){const was=P.exam>=80;P.exam=Math.max(P.exam,pct);if(pct>=80&&!was){addXP(150);msg="You passed the final exam! +150 XP. You're officially adept at the FM-1."}else msg=pct>=80?"Passed again.":"Pass mark is 80%. Review your mistakes and try again."}
+  else if(Q.mode==="exam"){const was=P.exam>=80;P.exam=Math.max(P.exam,pct);if(pct>=80&&!was){addXP(150);msg="You passed the final exam! +150 XP. You're officially adept at the FM-1."}else msg=pct>=80?"Passed again.":"Pass mark is 80%. Check your answers below, then try again."}
   else if(Q.mode==="daily"){P.daily=P.daily||{};const t=today(),first=P.daily[t]==null;P.daily[t]=Math.max(P.daily[t]||0,pct);if(first){addXP(25);msg="Daily drill done! +25 XP bonus. See you tomorrow."}else msg="Extra practice logged."}
   else msg=P.missed.length?P.missed.length+" questions left to fix.":"Mistake list cleared!";
+  const items=Q.list.map((x,k)=>[x.id,Q.ans[k].pick]);P.att=P.att||[];P.att.unshift({t:Date.now(),d:today(),m:Q.mode,li:Q.li,pct,it:items});P.att=P.att.slice(0,40);
   save();header();
   box.innerHTML=`<div class="big">${pct}%</div><p>${Q.right} of ${Q.list.length} correct. ${esc(msg)}</p><div style="display:flex;flex-wrap:wrap;gap:10px">
-  <button class="btn" id="retry">Try again</button>${Q.mode==="lesson"&&ORDER.indexOf(Q.li)+1<ORDER.length?`<a class="btn ghost" href="#lesson-${ORDER.indexOf(Q.li)+2}">Next lesson</a>`:""}<a class="btn ghost" href="#home">All lessons</a></div>`;
-  const m=Q.mode,li=Q.li;$("retry").onclick=()=>{if(m==="lesson")startQuiz(shuf(allQ.filter(x=>x.li===li)),"lesson",li);else route()}}
+  <button class="btn" id="retry">Try again</button>${Q.mode==="lesson"&&ORDER.indexOf(Q.li)+1<ORDER.length?`<a class="btn ghost" href="#lesson-${ORDER.indexOf(Q.li)+2}">Next lesson</a>`:""}<a class="btn ghost" href="#history">All past attempts</a></div>
+  <h3 style="margin-top:22px">Check your answers</h3>${reviewHTML(items)}`;
+  const m=Q.mode,li=Q.li;$("retry").onclick=()=>{if(m==="lesson")startQuiz(shuf(allQ.filter(x=>x.li===li)),"lesson",li);else route()};Q=null}
+let HSEL=null;
+function attTitle(a){return MODEN[a.m]+(a.m==="lesson"&&L[a.li]?": "+L[a.li].t:"")}
+function attList(list){return list.length?`<div class="list">${list.map(a=>`<div class="lrow" data-att="${a.t}" role="button" tabindex="0"><div class="n" style="font-size:16px;${a.pct>=80?"background:var(--teal);color:#0f2e2a":""}">${a.pct}%</div><div><b>${esc(attTitle(a))}</b><p>${esc(new Date(a.t).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}))} · ${a.it.filter(([id,p])=>{const x=qById(id);return x&&p===x.ok}).length} of ${a.it.length} correct</p></div><div class="badge">Review →</div></div>`).join("")}</div>`:`<p class="note">No attempts yet. Finish a quiz, drill or exam and it'll appear here.</p>`}
+function historyView(){const A=P.att||[];if(HSEL){const a=A.find(x=>x.t===HSEL);if(a)return `<button class="btn ghost" id="hback">← All attempts</button><div class="card" style="margin-top:14px"><h2>${esc(attTitle(a))}</h2><p><b>${a.pct}%</b> · ${esc(new Date(a.t).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"}))}</p>${reviewHTML(a.it)}</div>`}
+  return `<h2>Past attempts</h2><p class="note">Every quiz, drill and exam you finish is kept here (your last 40). Tap one to see your answers next to the correct ones.</p>${attList(A)}`}
 function labHTML(){return `<div class="lab"><div class="fig" id="wave"><svg aria-label="FM waveform"></svg></div><div>
   <label class="ctl">Modulator ratio <output id="ro">1</output><select id="ratio"><option value="1">1 (warm, musical)</option><option value="2">2 (hollow, woody)</option><option value="3">3 (brassy)</option><option value="1.41">1.41 (bell)</option><option value="3.5">3.5 (metallic)</option><option value="7">7 (glassy)</option></select></label>
   <label class="ctl">Modulator level (brightness) <output id="io">2</output><input type="range" id="idx" min="0" max="10" step="0.1" value="2"></label>
@@ -417,6 +442,7 @@ function wireTransfer(){const c=$("xcopy");if(!c)return;
   $("xload").onclick=()=>{try{const raw=$("xin").value.trim().replace(/^FM1-/,"");const r=JSON.parse(decodeURIComponent(escape(atob(raw))));
     P.xp=Math.max(P.xp,r.xp||0);P.exam=Math.max(P.exam,r.exam||0);if(r.lab)P.lab=1;
     for(const k of ["daily","songs"]){P[k]=P[k]||{};for(const i in (r[k]||{}))P[k][i]=k==="songs"&&P[k][i]!=null?Math.min(P[k][i],r[k][i]):Math.max(P[k][i]||0,r[k][i])}
+    P.seen=Object.assign({},r.seen||{},P.seen||{});P.att=[...(P.att||[]),...(r.att||[]).filter(a=>!(P.att||[]).some(b=>b.t===a.t))].sort((x,y)=>y.t-x.t).slice(0,40);
     P.kt=P.kt||{};for(const i in (r.kt||{}))if(r.kt[i])P.kt[i]=true;
     for(const k of ["px","rc"]){P[k]=P[k]||{};for(const id in (r[k]||{})){P[k][id]=Object.assign({},r[k][id],P[k][id]||{});for(const i in r[k][id])if(r[k][id][i]===true)P[k][id][i]=true}}
     P.act=Object.assign({},r.act||{},P.act||{});
@@ -572,16 +598,18 @@ function ktView(){P.kt=P.kt||{};return `${back}<div class="card" style="margin-t
 function ktWire(){document.querySelectorAll("[data-kt]").forEach(c=>c.onchange=()=>{const i=+c.dataset.kt,was=KT.every((_,k)=>P.kt[k]);
  if(c.checked&&!P.kt[i]){P.kt[i]=true;addXP(5)}else if(!c.checked){P.kt[i]=false;save()}
  if(!was&&KT.every((_,k)=>P.kt[k])){addXP(30);toast("Knob tour complete! +30 XP")}})}
-function route(){const h=location.hash.slice(1)||"home",v=$("view");Q=null;noteHook=null;SG=null;let m;
+function route(){const h=location.hash.slice(1)||"home",v=$("view");Q=null;if(h!=="history")HSEL=null;noteHook=null;SG=null;let m;
   if((m=h.match(/^lesson-(\d+)$/))&&ORDER[+m[1]-1]!=null&&!unl(stageOf(ORDER[+m[1]-1]))&&PEEK!==h){v.innerHTML=lockedHTML("Lesson "+m[1]+": "+L[ORDER[+m[1]-1]].t,stageOf(ORDER[+m[1]-1]),h)}
   else if(h==="ear"&&!unl(1)&&PEEK!==h)v.innerHTML=back+lockedHTML("Ear training",1,h);
   else if((h==="recipes"||h==="fl")&&!unl(2)&&PEEK!==h)v.innerHTML=back+lockedHTML(h==="fl"?"FL Studio projects":"Sound design recipes",2,h);
   else if(h==="knobs"){v.innerHTML=ktView();ktWire()}
+  else if(h==="history"){v.innerHTML=historyView();const hb=$("hback");if(hb)hb.onclick=()=>{HSEL=null;route()}}
   else if(h==="help")v.innerHTML=helpView();
   else if(h==="search")v.innerHTML=searchView();
   else if(h==="presets"){v.innerHTML=presetsView();presetsWire()}
   else if(h==="recipes"){v.innerHTML=recipesView();recipesWire()}
-  else if((m=h.match(/^lesson-(\d+)$/))&&ORDER[+m[1]-1]!=null){const i=ORDER[+m[1]-1];v.innerHTML=lesson(i);labInit();
+  else if((m=h.match(/^lesson-(\d+)$/))&&ORDER[+m[1]-1]!=null){const i=ORDER[+m[1]-1];P.seen=P.seen||{};if(!P.seen[i]){P.seen[i]=today()}P.lastL=i;save();v.innerHTML=lesson(i);labInit();
+    const pa=(P.att||[]).filter(a=>a.m==="lesson"&&a.li===i).slice(0,5);if(pa.length)$("quiz").insertAdjacentHTML("afterend",`<div class="card"><h3>Your past attempts</h3>${attList(pa)}</div>`);
     $("mis").onchange=e=>{if(e.target.checked&&!P.missions[i]){P.missions[i]=true;addXP(20);toast("+20 XP. Mission complete!")}else if(!e.target.checked){P.missions[i]=false;save()}};
     $("startq").onclick=()=>startQuiz(shuf(allQ.filter(x=>x.li===i)),"lesson",i)}
   else if(h==="practice")v.innerHTML=practiceView();
@@ -598,7 +626,7 @@ function route(){const h=location.hash.slice(1)||"home",v=$("view");Q=null;noteH
     if(list.length)$("startq").onclick=()=>startQuiz(shuf(list),"review")}
   else{v.innerHTML=home()+transferHTML();wireTransfer()}
   if(h!=="home")window.scrollTo({top:document.querySelector("main").offsetTop-10,behavior:"smooth"})}
-document.addEventListener("click",e=>{const pk=e.target.closest("[data-peek]");if(pk){PEEK=pk.dataset.peek;route();return}if(e.target.id==="bigbtn"){P.big=!P.big;header();save();return}const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return}const sg=e.target.closest("[data-song]");if(sg)songOpen(sg.dataset.song)});
+document.addEventListener("click",e=>{const at=e.target.closest("[data-att]");if(at){HSEL=+at.dataset.att;if(location.hash!=="#history")location.hash="history";else route();return}const pk=e.target.closest("[data-peek]");if(pk){PEEK=pk.dataset.peek;route();return}if(e.target.id==="bigbtn"){P.big=!P.big;header();save();return}const g=e.target.closest("[data-go]");if(g){location.hash=g.dataset.go;return}const sg=e.target.closest("[data-song]");if(sg)songOpen(sg.dataset.song)});
 document.addEventListener("keydown",e=>{const g=e.target.closest&&e.target.closest(".lrow[data-go]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();location.hash=g.dataset.go}const sg=e.target.closest&&e.target.closest("[data-song]");if(sg&&(e.key==="Enter"||e.key===" ")){e.preventDefault();songOpen(sg.dataset.song)}});
 window.addEventListener("hashchange",route);
 $("sq").addEventListener("input",e=>{SQ=e.target.value;if(location.hash!=="#search"){if(SQ.trim())location.hash="search"}else $("view").innerHTML=searchView()});
